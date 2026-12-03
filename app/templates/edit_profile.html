@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_field, render_submit %}
+
+{% block content %}
+  <h1>{{ _('Edit Profile') }}</h1>
+  <form method="post" novalidate class="col-md-6">
+    {{ form.hidden_tag() }}
+    {{ render_field(form.username) }}
+    {{ render_field(form.about_me, rows=4) }}
+    {{ render_submit(form.submit) }}
+  </form>
+{% endblock %}

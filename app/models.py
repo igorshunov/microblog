@@ -1,6 +1,7 @@
 """Database models (PostgreSQL in production, SQLite in development and tests)."""
 
 from datetime import UTC, datetime
+from hashlib import md5
 
 from flask_login import UserMixin
 from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String
@@ -22,6 +23,8 @@ class User(UserMixin, db.Model):
     username: Mapped[str] = mapped_column(String(64), index=True, unique=True)
     email: Mapped[str] = mapped_column(String(120), index=True, unique=True)
     password_hash: Mapped[str] = mapped_column(String(256))
+    about_me: Mapped[str | None] = mapped_column(String(140))
+    last_seen: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     posts: WriteOnlyMapped["Post"] = relationship(back_populates="author", passive_deletes=True)
 
@@ -33,6 +36,11 @@ class User(UserMixin, db.Model):
 
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)
+
+    def avatar(self, size):
+        """Gravatar identicon URL derived from the e-mail address."""
+        digest = md5(self.email.lower().encode("utf-8"), usedforsecurity=False).hexdigest()
+        return f"https://www.gravatar.com/avatar/{digest}?d=identicon&s={size}"
 
 
 class Post(db.Model):

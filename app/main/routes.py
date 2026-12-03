@@ -1,11 +1,56 @@
-from flask import render_template
-from flask_login import login_required
+from flask import flash, redirect, render_template, request, url_for
+from flask_babel import _
+from flask_login import current_user, login_required
+from sqlalchemy import select
 
+from app.extensions import db
 from app.main import bp
+from app.main.forms import EditProfileForm, PostForm
+from app.models import Post, User, utcnow
 
 
-@bp.route("/")
-@bp.route("/index")
+@bp.before_app_request
+def update_last_seen():
+    if current_user.is_authenticated:
+        current_user.last_seen = utcnow()
+        db.session.commit()
+
+
+@bp.route("/", methods=["GET", "POST"])
+@bp.route("/index", methods=["GET", "POST"])
 @login_required
 def index():
-    return render_template("index.html", title="Home")
+    form = PostForm()
+    if form.validate_on_submit():
+        db.session.add(Post(body=form.body.data, author=current_user))
+        db.session.commit()
+        flash(_("Your post is now live!"), "success")
+        return redirect(url_for("main.index"))
+    query = current_user.posts.select().order_by(Post.timestamp.desc())
+    posts = db.session.scalars(query).all()
+    return render_template("index.html", title=_("Home"), form=form, posts=posts)
+
+
+@bp.route("/user/<username>")
+@login_required
+def user(username):
+    profile_user = db.first_or_404(select(User).where(User.username == username))
+    query = profile_user.posts.select().order_by(Post.timestamp.desc())
+    posts = db.session.scalars(query).all()
+    return render_template("user.html", user=profile_user, posts=posts)
+
+
+@bp.route("/edit_profile", methods=["GET", "POST"])
+@login_required
+def edit_profile():
+    form = EditProfileForm(current_user.username)
+    if form.validate_on_submit():
+        current_user.username = form.username.data
+        current_user.about_me = form.about_me.data
+        db.session.commit()
+        flash(_("Your changes have been saved."), "success")
+        return redirect(url_for("main.edit_profile"))
+    if request.method == "GET":
+        form.username.data = current_user.username
+        form.about_me.data = current_user.about_me
+    return render_template("edit_profile.html", title=_("Edit Profile"), form=form)

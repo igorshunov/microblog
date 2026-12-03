@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="d-flex gap-4 mb-4">
+    <img src="{{ user.avatar(128) }}" alt="" width="128" height="128" class="rounded">
+    <div>
+      <h1>{{ _('User') }}: {{ user.username }}</h1>
+      {% if user.about_me %}<p>{{ user.about_me }}</p>{% endif %}
+      {% if user.last_seen %}
+        <p class="text-body-secondary">{{ _('Last seen on') }}: {{ user.last_seen|datetimeformat }}</p>
+      {% endif %}
+      {% if user == current_user %}
+        <p><a href="{{ url_for('main.edit_profile') }}">{{ _('Edit your profile') }}</a></p>
+      {% endif %}
+    </div>
+  </div>
+  {% for post in posts %}
+    {% include '_post.html' %}
+  {% else %}
+    <p class="text-body-secondary">{{ _('No posts yet.') }}</p>
+  {% endfor %}
+{% endblock %}
