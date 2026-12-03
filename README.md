@@ -7,14 +7,14 @@
 Учебный проект выполнен по [Flask Mega-Tutorial](https://blog.miguelgrinberg.com/post/the-flask-mega-tutorial-part-i-hello-world)
 Мигеля Гринберга. Идея взята из каталога
 [practical-tutorials/project-based-learning](https://github.com/practical-tutorials/project-based-learning).
-Практика по ПМ.02 «Интеграция программных модулей» и ПМ.11 «Проектирование, администрирование и защита
-баз данных», специальность 09.02.07. Автор: Игорь Горшунов, группа 15.ИСиП.23.О-ЗФ.С.1.ХК.
+Практика по ПМ.02 «Осуществление интеграции программных модулей» и ПМ.11 «Разработка, администрирование
+и защита баз данных», специальность 09.02.07. Автор: Игорь Горшунов, группа 15.ИСиП.23.О-ЗФ.С.1.ХК.
 
 * **Развёрнутый сайт:** <https://igorcollege1.vps.webdock.cloud>
 * **Репозиторий:** <https://github.com/igorshunov/microblog>
 * **MCP-сервер для AI-агентов:** `https://igorcollege1.vps.webdock.cloud/mcp` (см. «Как подключить AI-агента»)
 * **Качество кода:** Code Climate Quality заменён сервисом [Qlty](https://qlty.sh) (его преемник); локальный анализ
-  `qlty smells --all` — 0 замечаний, `ruff check` — без ошибок. Бейдж Qlty появится после подключения репозитория на qlty.sh.
+  `qlty smells --all` (конфигурация `.qlty/qlty.toml`) — 0 замечаний, `ruff check` — без ошибок. Бейдж Qlty появится после подключения репозитория на qlty.sh.
 
 ### Тестовый аккаунт
 
@@ -65,7 +65,7 @@
 | Backend | Python 3.12, Flask 3, SQLAlchemy 2 (Flask-SQLAlchemy), Flask-Migrate (Alembic), Flask-Login, Flask-WTF, Flask-Mail, Flask-Babel, Flask-HTTPAuth, gunicorn |
 | MCP-сервер | MCP Python SDK (`mcp` 2.x, Streamable HTTP), httpx, uvicorn / Starlette |
 | База данных | PostgreSQL 16 (psycopg 3); SQLite для разработки и тестов |
-| Инструменты | uv, pytest, ruff, Docker, Docker Compose, Code Climate |
+| Инструменты | uv, pytest, ruff, Qlty, Docker, Docker Compose |
 
 ## Структура
 
@@ -122,7 +122,7 @@ gunicorn. Порт привязан к 127.0.0.1: наружу приложен�
 ## Тесты и качество кода
 
 ```bash
-uv run pytest -q                     # 239 тестов, SQLite в памяти
+uv run pytest -q                     # все тесты, SQLite в памяти
 uv run pytest --cov=app --cov=mcp_server   # покрытие
 uv run ruff check . && uv run ruff format --check .
 uv run python scripts/export_schema.py --check    # docs/schema.sql соответствует моделям

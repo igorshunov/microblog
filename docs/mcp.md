@@ -270,4 +270,17 @@ igorcollege1.vps.webdock.cloud {
 Реальный прогон (SQLite с демо-данными, gunicorn, `python -m mcp_server`, официальный клиент SDK)
 проверяет `scripts/mcp_client_check.py`; кроме клиента SDK сервер проверен сырыми JSON-RPC запросами
 с версиями протокола 2025-03-26, 2025-06-18 и 2025-11-25 (старые клиенты) и запросом с чужим Host.
-Подключение именно Claude Code и Claude Desktop проверяется после развёртывания на сервере.
+
+### Проверка на боевом сервере (03.12.2026)
+
+Адрес: `https://igorcollege1.vps.webdock.cloud/mcp`, вход по токену демонстрационного пользователя.
+
+1. `uv run python scripts/mcp_client_check.py --url https://igorcollege1.vps.webdock.cloud/mcp --write`
+   (официальный клиент SDK): `initialize` вернул сервер `microblog`; `tools/list` — все 12 инструментов;
+   `whoami`, `search_posts("flask")`, `get_feed`, `create_post` отработали без ошибок; тот же вызов
+   `whoami` без токена получил отказ «No API token…». Итог скрипта: `all checks passed`.
+2. Настоящий AI-агент: Claude Code (`claude -p`) с подключённым MCP-сервером `microblog`
+   (транспорт HTTP, токен в заголовке авторизации) получил задание «узнай, кто я; найди посты про flask; опубликуй приветствие; покажи начало ленты».
+   Агент сам выбрал инструменты `whoami`, `search_posts`, `create_post`, `get_feed`, опубликовал запись
+   «Привет! Этот пост опубликовал AI-агент Claude через MCP-сервер Microblog.» и показал её первой в ленте.
+   Запись видна на сайте в ленте пользователя `demo`.

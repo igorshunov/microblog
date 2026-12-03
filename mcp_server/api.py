@@ -47,14 +47,14 @@ class MicroblogAPI:
             headers={"Accept": "application/json", "User-Agent": "microblog-mcp"},
         )
 
-    async def request(self, method, path, token, *, params=None, json=None):
+    async def request(self, method, path, token, **kwargs):
+        """Call the API as the token owner; kwargs (params, json) go to httpx unchanged."""
         try:
             response = await self._client.request(
                 method,
                 path.lstrip("/"),
-                params=params,
-                json=json,
                 headers={"Authorization": f"Bearer {token}"},
+                **kwargs,
             )
         except httpx.TimeoutException:
             raise ApiError(504, "The Microblog API did not answer in time.") from None
