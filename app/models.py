@@ -4,7 +4,19 @@ from datetime import UTC, datetime
 from hashlib import md5
 
 from flask_login import UserMixin
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String
+from sqlalchemy import (
+    CheckConstraint,
+    Column,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Table,
+    func,
+    or_,
+    select,
+)
 from sqlalchemy.orm import Mapped, WriteOnlyMapped, mapped_column, relationship
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -13,6 +25,17 @@ from app.extensions import db, login
 
 def utcnow():
     return datetime.now(UTC)
+
+
+# Self-referential many-to-many: follower_id follows followed_id.
+followers_table = Table(
+    "followers",
+    db.metadata,
+    Column("follower_id", Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+    Column("followed_id", Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+    CheckConstraint("follower_id <> followed_id", name="not_self_follow"),
+    Index("ix_followers_followed_id", "followed_id"),
+)
 
 
 class User(UserMixin, db.Model):
@@ -27,6 +50,18 @@ class User(UserMixin, db.Model):
     last_seen: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     posts: WriteOnlyMapped["Post"] = relationship(back_populates="author", passive_deletes=True)
+    following: WriteOnlyMapped["User"] = relationship(
+        secondary=followers_table,
+        primaryjoin=(followers_table.c.follower_id == id),
+        secondaryjoin=(followers_table.c.followed_id == id),
+        back_populates="followers",
+    )
+    followers: WriteOnlyMapped["User"] = relationship(
+        secondary=followers_table,
+        primaryjoin=(followers_table.c.followed_id == id),
+        secondaryjoin=(followers_table.c.follower_id == id),
+        back_populates="following",
+    )
 
     def __repr__(self):
         return f"<User {self.username}>"
@@ -41,6 +76,37 @@ class User(UserMixin, db.Model):
         """Gravatar identicon URL derived from the e-mail address."""
         digest = md5(self.email.lower().encode("utf-8"), usedforsecurity=False).hexdigest()
         return f"https://www.gravatar.com/avatar/{digest}?d=identicon&s={size}"
+
+    def follow(self, user):
+        if not self.is_following(user):
+            self.following.add(user)
+
+    def unfollow(self, user):
+        if self.is_following(user):
+            self.following.remove(user)
+
+    def is_following(self, user):
+        query = self.following.select().where(User.id == user.id)
+        return db.session.scalar(query) is not None
+
+    def followers_count(self):
+        query = select(func.count()).select_from(self.followers.select().subquery())
+        return db.session.scalar(query)
+
+    def following_count(self):
+        query = select(func.count()).select_from(self.following.select().subquery())
+        return db.session.scalar(query)
+
+    def followed_posts(self):
+        """Posts of the users I follow plus my own, newest first."""
+        followed_ids = select(followers_table.c.followed_id).where(
+            followers_table.c.follower_id == self.id
+        )
+        return (
+            select(Post)
+            .where(or_(Post.user_id.in_(followed_ids), Post.user_id == self.id))
+            .order_by(Post.timestamp.desc())
+        )
 
 
 class Post(db.Model):

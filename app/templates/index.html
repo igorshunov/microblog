@@ -8,9 +8,5 @@
     {{ render_field(form.body, rows=3) }}
     {{ render_submit(form.submit) }}
   </form>
-  {% for post in posts %}
-    {% include '_post.html' %}
-  {% else %}
-    <p class="text-body-secondary">{{ _('No posts yet.') }}</p>
-  {% endfor %}
+  {% include '_posts.html' %}
 {% endblock %}

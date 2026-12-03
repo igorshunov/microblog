@@ -29,3 +29,9 @@ class EditProfileForm(FlaskForm):
         query = select(User).where(User.username == username.data)
         if db.session.scalar(query) is not None:
             raise ValidationError(_("Please use a different username."))
+
+
+class EmptyForm(FlaskForm):
+    """A form with only a CSRF token and a button (follow / unfollow)."""
+
+    submit = SubmitField("Submit")

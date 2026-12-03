@@ -5,7 +5,7 @@ from sqlalchemy import select
 
 from app.extensions import db
 from app.main import bp
-from app.main.forms import EditProfileForm, PostForm
+from app.main.forms import EditProfileForm, EmptyForm, PostForm
 from app.models import Post, User, utcnow
 
 
@@ -26,9 +26,16 @@ def index():
         db.session.commit()
         flash(_("Your post is now live!"), "success")
         return redirect(url_for("main.index"))
-    query = current_user.posts.select().order_by(Post.timestamp.desc())
-    posts = db.session.scalars(query).all()
+    posts = db.session.scalars(current_user.followed_posts()).all()
     return render_template("index.html", title=_("Home"), form=form, posts=posts)
+
+
+@bp.route("/explore")
+@login_required
+def explore():
+    query = select(Post).order_by(Post.timestamp.desc())
+    posts = db.session.scalars(query).all()
+    return render_template("explore.html", title=_("Explore"), posts=posts)
 
 
 @bp.route("/user/<username>")
@@ -37,7 +44,7 @@ def user(username):
     profile_user = db.first_or_404(select(User).where(User.username == username))
     query = profile_user.posts.select().order_by(Post.timestamp.desc())
     posts = db.session.scalars(query).all()
-    return render_template("user.html", user=profile_user, posts=posts)
+    return render_template("user.html", user=profile_user, posts=posts, form=EmptyForm())
 
 
 @bp.route("/edit_profile", methods=["GET", "POST"])
@@ -54,3 +61,34 @@ def edit_profile():
         form.username.data = current_user.username
         form.about_me.data = current_user.about_me
     return render_template("edit_profile.html", title=_("Edit Profile"), form=form)
+
+
+def change_follow(username, action, message):
+    """Shared body of follow/unfollow: `action` is a User method name."""
+    if not EmptyForm().validate_on_submit():
+        return redirect(url_for("main.index"))
+    target = db.session.scalar(select(User).where(User.username == username))
+    if target is None:
+        flash(_("User %(username)s not found.", username=username), "warning")
+        return redirect(url_for("main.index"))
+    if target == current_user:
+        flash(_("You cannot follow or unfollow yourself!"), "warning")
+    else:
+        getattr(current_user, action)(target)
+        db.session.commit()
+        flash(message, "success")
+    return redirect(url_for("main.user", username=username))
+
+
+@bp.route("/follow/<username>", methods=["POST"])
+@login_required
+def follow(username):
+    message = _("You are following %(username)s!", username=username)
+    return change_follow(username, "follow", message)
+
+
+@bp.route("/unfollow/<username>", methods=["POST"])
+@login_required
+def unfollow(username):
+    message = _("You are not following %(username)s.", username=username)
+    return change_follow(username, "unfollow", message)

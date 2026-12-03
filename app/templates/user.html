@@ -9,14 +9,22 @@
       {% if user.last_seen %}
         <p class="text-body-secondary">{{ _('Last seen on') }}: {{ user.last_seen|datetimeformat }}</p>
       {% endif %}
+      <p>{{ _('%(count)d followers', count=user.followers_count()) }},
+         {{ _('%(count)d following', count=user.following_count()) }}</p>
       {% if user == current_user %}
         <p><a href="{{ url_for('main.edit_profile') }}">{{ _('Edit your profile') }}</a></p>
+      {% elif current_user.is_following(user) %}
+        <form action="{{ url_for('main.unfollow', username=user.username) }}" method="post">
+          {{ form.hidden_tag() }}
+          {{ form.submit(value=_('Unfollow'), class_='btn btn-outline-secondary btn-sm') }}
+        </form>
+      {% else %}
+        <form action="{{ url_for('main.follow', username=user.username) }}" method="post">
+          {{ form.hidden_tag() }}
+          {{ form.submit(value=_('Follow'), class_='btn btn-primary btn-sm') }}
+        </form>
       {% endif %}
     </div>
   </div>
-  {% for post in posts %}
-    {% include '_post.html' %}
-  {% else %}
-    <p class="text-body-secondary">{{ _('No posts yet.') }}</p>
-  {% endfor %}
+  {% include '_posts.html' %}
 {% endblock %}
