@@ -128,7 +128,7 @@ REST API ломает тесты `tests/test_mcp_tools.py`, а замена Flas
 
 * `ruff` (правила E, F, W, I, B, UP, C90, SIM, N; длина строки 100; сложность функции ≤ 8):
   `uv run ruff check .` и `uv run ruff format .`.
-* Короткие функции и модули (файлы до 250 строк, функции до 25 строк), анализ качества — Qlty (`.qlty/qlty.toml`, преемник Code Climate).
+* Короткие функции и модули приложения (файлы до 250 строк, функции до 25 строк; в app/ и mcp_server/ самая длинная функция — 22 строки), анализ качества — Qlty (`.qlty/qlty.toml`, преемник Code Climate).
 * Зависимости закреплены в `uv.lock`; `requirements.txt` для Docker выгружается командой
   `uv export --no-dev --no-hashes --no-emit-project -o requirements.txt`.
 * Сообщения коммитов — на английском, в повелительном наклонении, один смысловой шаг на коммит.
