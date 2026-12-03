@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-03 23:06+0300\n"
+"POT-Creation-Date: 2026-12-03 23:19+0300\n"
 "PO-Revision-Date: 2026-12-03 23:04+0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -108,57 +108,57 @@ msgstr "О себе"
 msgid "Message"
 msgstr "Сообщение"
 
-#: app/main/forms.py:49 app/main/routes.py:115 app/templates/base.html:17
+#: app/main/forms.py:49 app/main/routes.py:117 app/templates/base.html:17
 msgid "Search"
 msgstr "Поиск"
 
-#: app/main/messages.py:23
+#: app/main/messages.py:24
 msgid "Your message has been sent."
 msgstr "Сообщение отправлено."
 
-#: app/main/messages.py:26
+#: app/main/messages.py:27
 msgid "Send Message"
 msgstr "Отправить сообщение"
 
-#: app/main/messages.py:37 app/templates/base.html:31 app/templates/messages.html:5
+#: app/main/messages.py:38 app/templates/base.html:31 app/templates/messages.html:5
 msgid "Messages"
 msgstr "Сообщения"
 
-#: app/main/routes.py:29
+#: app/main/routes.py:31
 msgid "Your post is now live!"
 msgstr "Запись опубликована!"
 
-#: app/main/routes.py:32 app/templates/base.html:21
+#: app/main/routes.py:34 app/templates/base.html:21
 msgid "Home"
 msgstr "Главная"
 
-#: app/main/routes.py:40 app/templates/base.html:23 app/templates/explore.html:4
+#: app/main/routes.py:42 app/templates/base.html:23 app/templates/explore.html:4
 msgid "Explore"
 msgstr "Обзор"
 
-#: app/main/routes.py:60
+#: app/main/routes.py:62
 msgid "Your changes have been saved."
 msgstr "Изменения сохранены."
 
-#: app/main/routes.py:65 app/templates/edit_profile.html:5
+#: app/main/routes.py:67 app/templates/edit_profile.html:5
 msgid "Edit Profile"
 msgstr "Редактирование профиля"
 
-#: app/main/routes.py:74
+#: app/main/routes.py:76
 #, python-format
 msgid "User %(username)s not found."
 msgstr "Пользователь %(username)s не найден."
 
-#: app/main/routes.py:77
+#: app/main/routes.py:79
 msgid "You cannot follow or unfollow yourself!"
 msgstr "Нельзя подписаться на себя или отписаться от себя!"
 
-#: app/main/routes.py:88
+#: app/main/routes.py:90
 #, python-format
 msgid "You are following %(username)s!"
 msgstr "Вы подписались на %(username)s!"
 
-#: app/main/routes.py:95
+#: app/main/routes.py:97
 #, python-format
 msgid "You are not following %(username)s."
 msgstr "Вы отписались от %(username)s."
@@ -305,4 +305,33 @@ msgstr "Команда Microblog"
 #: app/templates/email/reset_password.txt:3
 msgid "To reset your password click on the following link:"
 msgstr "Чтобы сбросить пароль, перейдите по ссылке:"
+
+#: app/templates/errors/400.html:4
+msgid "Bad Request"
+msgstr "Некорректный запрос"
+
+#: app/templates/errors/400.html:5
+msgid "The request could not be processed. If a form has expired, reload the page and try again."
+msgstr "Запрос не удалось обработать. Если форма устарела, обновите страницу и повторите попытку."
+
+#: app/templates/errors/400.html:6 app/templates/errors/403.html:5 app/templates/errors/404.html:5
+#: app/templates/errors/500.html:14
+msgid "Back"
+msgstr "Назад"
+
+#: app/templates/errors/403.html:4
+msgid "Access denied"
+msgstr "Доступ запрещён"
+
+#: app/templates/errors/404.html:4
+msgid "Page Not Found"
+msgstr "Страница не найдена"
+
+#: app/templates/errors/500.html:12
+msgid "An unexpected error has occurred"
+msgstr "Произошла непредвиденная ошибка"
+
+#: app/templates/errors/500.html:13
+msgid "The administrator has been notified. Sorry for the inconvenience!"
+msgstr "Администратор уведомлён. Приносим извинения за неудобства!"
 

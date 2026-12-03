@@ -45,6 +45,11 @@ class Config:
     LANGUAGES = ["ru", "en"]
     BABEL_DEFAULT_LOCALE = os.environ.get("DEFAULT_LOCALE", "ru")
     BABEL_DEFAULT_TIMEZONE = os.environ.get("TIMEZONE", "Europe/Moscow")
+    LOG_DIR = os.environ.get("LOG_DIR") or str(basedir / "logs")
+    LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO").upper()
+    LOG_MAX_BYTES = int(os.environ.get("LOG_MAX_BYTES", 1_000_000))
+    LOG_BACKUP_COUNT = int(os.environ.get("LOG_BACKUP_COUNT", 10))
+    PROXY_FIX_HOPS = int(os.environ.get("PROXY_FIX_HOPS", 0))
     SEARCH_FTS_CONFIG = os.environ.get("SEARCH_FTS_CONFIG", "russian")
     POSTS_PER_PAGE = int(os.environ.get("POSTS_PER_PAGE", 10))
     SESSION_COOKIE_SAMESITE = "Lax"
