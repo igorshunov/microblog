@@ -1,5 +1,7 @@
-{% for post in posts %}
+{% from "_macros.html" import render_pager with context %}
+{% for post in posts.items %}
   {% include '_post.html' %}
 {% else %}
   <p class="text-body-secondary">{{ _('No posts yet.') }}</p>
 {% endfor %}
+{{ render_pager(posts) }}

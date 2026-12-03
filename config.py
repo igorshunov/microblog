@@ -33,6 +33,7 @@ class Config:
     SQLALCHEMY_DATABASE_URI = normalize_database_url(os.environ.get("DATABASE_URL")) or (
         "sqlite:///" + str(basedir / "app.db")
     )
+    POSTS_PER_PAGE = int(os.environ.get("POSTS_PER_PAGE", 10))
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = env_bool("SESSION_COOKIE_SECURE", False)
 

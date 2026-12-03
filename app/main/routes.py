@@ -1,4 +1,4 @@
-from flask import flash, redirect, render_template, request, url_for
+from flask import current_app, flash, redirect, render_template, request, url_for
 from flask_babel import _
 from flask_login import current_user, login_required
 from sqlalchemy import select
@@ -7,6 +7,12 @@ from app.extensions import db
 from app.main import bp
 from app.main.forms import EditProfileForm, EmptyForm, PostForm
 from app.models import Post, User, utcnow
+
+
+def paginate(query):
+    page = request.args.get("page", 1, type=int)
+    per_page = current_app.config["POSTS_PER_PAGE"]
+    return db.paginate(query, page=page, per_page=per_page, error_out=False)
 
 
 @bp.before_app_request
@@ -26,7 +32,7 @@ def index():
         db.session.commit()
         flash(_("Your post is now live!"), "success")
         return redirect(url_for("main.index"))
-    posts = db.session.scalars(current_user.followed_posts()).all()
+    posts = paginate(current_user.followed_posts())
     return render_template("index.html", title=_("Home"), form=form, posts=posts)
 
 
@@ -34,7 +40,7 @@ def index():
 @login_required
 def explore():
     query = select(Post).order_by(Post.timestamp.desc())
-    posts = db.session.scalars(query).all()
+    posts = paginate(query)
     return render_template("explore.html", title=_("Explore"), posts=posts)
 
 
@@ -43,7 +49,7 @@ def explore():
 def user(username):
     profile_user = db.first_or_404(select(User).where(User.username == username))
     query = profile_user.posts.select().order_by(Post.timestamp.desc())
-    posts = db.session.scalars(query).all()
+    posts = paginate(query)
     return render_template("user.html", user=profile_user, posts=posts, form=EmptyForm())
 
 

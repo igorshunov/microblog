@@ -18,3 +18,21 @@
 {% macro render_submit(field) %}
   {{ field(class_='btn btn-primary') }}
 {% endmacro %}
+
+{% macro render_pager(pagination) %}
+  {# Needs request context: import "with context". Keeps view args and query string. #}
+  {% set values = dict(request.view_args or {}, **request.args.to_dict()) %}
+  {% if pagination.pages > 1 %}
+    <nav aria-label="{{ _('Pagination') }}">
+      <ul class="pagination justify-content-center">
+        <li class="page-item{{ '' if pagination.has_prev else ' disabled' }}">
+          <a class="page-link" href="{{ url_for(request.endpoint, **dict(values, page=pagination.prev_num)) if pagination.has_prev else '#' }}">&laquo; {{ _('Previous') }}</a>
+        </li>
+        <li class="page-item disabled"><span class="page-link">{{ pagination.page }} / {{ pagination.pages }}</span></li>
+        <li class="page-item{{ '' if pagination.has_next else ' disabled' }}">
+          <a class="page-link" href="{{ url_for(request.endpoint, **dict(values, page=pagination.next_num)) if pagination.has_next else '#' }}">{{ _('Next') }} &raquo;</a>
+        </li>
+      </ul>
+    </nav>
+  {% endif %}
+{% endmacro %}
