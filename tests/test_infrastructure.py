@@ -1,5 +1,6 @@
 import logging
 from logging.handlers import RotatingFileHandler
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -137,3 +138,11 @@ def test_forbidden_page(app):
 
     response = app.test_client().get("/forbidden", headers={"Accept": "text/html"})
     assert response.status_code == 403 and "Access denied" in response.get_data(as_text=True)
+
+
+def test_container_health_check_uses_a_trusted_host():
+    """With TRUSTED_HOSTS set, a health check addressed to 127.0.0.1 gets 400 and the container
+    is reported unhealthy; the check must present the internal service name instead."""
+    dockerfile = (Path(__file__).resolve().parent.parent / "Dockerfile").read_text()
+    health = dockerfile.split("HEALTHCHECK", 1)[1].split("\n\n", 1)[0]
+    assert "'Host': 'web'" in health
