@@ -1,7 +1,5 @@
 # Microblog
 
-[![Maintainability](https://api.codeclimate.com/v1/badges/CODECLIMATE_ID/maintainability)](https://codeclimate.com/github/igorshunov/microblog/maintainability)
-
 Веб-приложение «Микроблог» на Flask: пользователи пишут короткие записи, подписываются друг на друга,
 переписываются в личных сообщениях, ищут по записям и работают с сайтом через REST API; AI-агенты
 (Claude Code, Claude Desktop и другие MCP-клиенты) пользуются сервисом через собственный MCP-сервер.
@@ -15,16 +13,22 @@
 * **Развёрнутый сайт:** <https://igorcollege1.vps.webdock.cloud>
 * **Репозиторий:** <https://github.com/igorshunov/microblog>
 * **MCP-сервер для AI-агентов:** `https://igorcollege1.vps.webdock.cloud/mcp` (см. «Как подключить AI-агента»)
-* **Code Climate:** бейдж выше (подставить `CODECLIMATE_ID` после подключения репозитория в Code Climate)
+* **Качество кода:** Code Climate Quality заменён сервисом [Qlty](https://qlty.sh) (его преемник); локальный анализ
+  `qlty smells --all` — 0 замечаний, `ruff check` — без ошибок. Бейдж Qlty появится после подключения репозитория на qlty.sh.
 
 ### Тестовый аккаунт
 
-| Логин | Пароль |
-|---|---|
-| `DEMO_USER` (по умолчанию `demo`) | `DEMO_PASSWORD` (подставить после развёртывания) |
+Логин `demo`; пароль указан в отчёте по практике (раздел «Технический паспорт проекта») и в публичный
+репозиторий не выкладывается.
 
 Аккаунт создаёт команда `flask seed` вместе с четырьмя другими пользователями, записями, подписками и
 сообщениями, чтобы сайт не был пустым. Это демонстрационные данные.
+
+## Демонстрация
+
+![Демо: вход, запись, поиск, подписка, личное сообщение, доступ для AI-агентов](docs/demo.gif)
+
+Видео в лучшем качестве: [docs/demo.mp4](docs/demo.mp4) (40 с). Скриншоты — в [docs/screenshots](docs/screenshots).
 
 ## Возможности
 
