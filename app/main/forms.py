@@ -35,3 +35,8 @@ class EmptyForm(FlaskForm):
     """A form with only a CSRF token and a button (follow / unfollow)."""
 
     submit = SubmitField("Submit")
+
+
+class MessageForm(FlaskForm):
+    message = TextAreaField(_l("Message"), validators=[DataRequired(), Length(min=1, max=280)])
+    submit = SubmitField(_l("Submit"))

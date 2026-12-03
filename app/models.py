@@ -8,6 +8,7 @@ import jwt
 from flask import current_app
 from flask_login import UserMixin
 from sqlalchemy import (
+    JSON,
     CheckConstraint,
     Column,
     DateTime,
@@ -16,6 +17,7 @@ from sqlalchemy import (
     Integer,
     String,
     Table,
+    delete,
     func,
     or_,
     select,
@@ -24,6 +26,8 @@ from sqlalchemy.orm import Mapped, WriteOnlyMapped, mapped_column, relationship
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.extensions import db, login
+
+EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 
 
 def utcnow():
@@ -51,6 +55,7 @@ class User(UserMixin, db.Model):
     password_hash: Mapped[str] = mapped_column(String(256))
     about_me: Mapped[str | None] = mapped_column(String(140))
     last_seen: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=utcnow)
+    last_message_read_time: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     posts: WriteOnlyMapped["Post"] = relationship(back_populates="author", passive_deletes=True)
     following: WriteOnlyMapped["User"] = relationship(
@@ -64,6 +69,15 @@ class User(UserMixin, db.Model):
         primaryjoin=(followers_table.c.followed_id == id),
         secondaryjoin=(followers_table.c.follower_id == id),
         back_populates="following",
+    )
+    messages_sent: WriteOnlyMapped["Message"] = relationship(
+        foreign_keys="Message.sender_id", back_populates="author", passive_deletes=True
+    )
+    messages_received: WriteOnlyMapped["Message"] = relationship(
+        foreign_keys="Message.recipient_id", back_populates="recipient", passive_deletes=True
+    )
+    notifications: WriteOnlyMapped["Notification"] = relationship(
+        back_populates="user", passive_deletes=True
     )
 
     def __repr__(self):
@@ -134,6 +148,30 @@ class User(UserMixin, db.Model):
             .order_by(Post.timestamp.desc())
         )
 
+    def unread_message_count(self):
+        last_read = self.last_message_read_time or EPOCH
+        query = (
+            select(func.count())
+            .select_from(Message)
+            .where(Message.recipient_id == self.id, Message.timestamp > last_read)
+        )
+        return db.session.scalar(query)
+
+    def add_notification(self, name, data):
+        """Keep a single, latest notification per name (replaces the old one)."""
+        db.session.execute(
+            delete(Notification).where(Notification.user_id == self.id, Notification.name == name)
+        )
+        notification = Notification(name=name, payload=data, user=self)
+        db.session.add(notification)
+        return notification
+
+    def send_message(self, recipient, body):
+        message = Message(author=self, recipient=recipient, body=body)
+        db.session.add(message)
+        recipient.add_notification("unread_message_count", recipient.unread_message_count())
+        return message
+
 
 class Post(db.Model):
     __tablename__ = "posts"
@@ -148,6 +186,42 @@ class Post(db.Model):
 
     def __repr__(self):
         return f"<Post {self.body}>"
+
+
+class Message(db.Model):
+    __tablename__ = "messages"
+    __table_args__ = (CheckConstraint("length(body) > 0", name="body_not_empty"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    sender_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    recipient_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    body: Mapped[str] = mapped_column(String(280))
+    timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True, default=utcnow)
+
+    author: Mapped[User] = relationship(foreign_keys=[sender_id], back_populates="messages_sent")
+    recipient: Mapped[User] = relationship(
+        foreign_keys=[recipient_id], back_populates="messages_received"
+    )
+
+    def __repr__(self):
+        return f"<Message {self.body}>"
+
+
+class Notification(db.Model):
+    __tablename__ = "notifications"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(128), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True, default=utcnow)
+    payload: Mapped[dict | int | None] = mapped_column(JSON)
+
+    user: Mapped[User] = relationship(back_populates="notifications")
+
+    def to_dict(self):
+        return {"name": self.name, "data": self.payload, "timestamp": self.timestamp.isoformat()}
 
 
 @login.user_loader

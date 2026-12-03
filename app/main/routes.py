@@ -7,13 +7,7 @@ from app.extensions import db
 from app.main import bp
 from app.main.forms import EditProfileForm, EmptyForm, PostForm
 from app.models import Post, User, utcnow
-from app.utils import is_safe_redirect_target
-
-
-def paginate(query):
-    page = request.args.get("page", 1, type=int)
-    per_page = current_app.config["POSTS_PER_PAGE"]
-    return db.paginate(query, page=page, per_page=per_page, error_out=False)
+from app.utils import is_safe_redirect_target, paginate
 
 
 @bp.before_app_request

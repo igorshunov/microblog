@@ -13,12 +13,15 @@
          {{ ngettext('%(num)d following', '%(num)d following', user.following_count()) }}</p>
       {% if user == current_user %}
         <p><a href="{{ url_for('main.edit_profile') }}">{{ _('Edit your profile') }}</a></p>
-      {% elif current_user.is_following(user) %}
+      {% else %}
+        <p><a href="{{ url_for('main.send_message', recipient=user.username) }}">{{ _('Send private message') }}</a></p>
+      {% endif %}
+      {% if user != current_user and current_user.is_following(user) %}
         <form action="{{ url_for('main.unfollow', username=user.username) }}" method="post">
           {{ form.hidden_tag() }}
           {{ form.submit(value=_('Unfollow'), class_='btn btn-outline-secondary btn-sm') }}
         </form>
-      {% else %}
+      {% elif user != current_user %}
         <form action="{{ url_for('main.follow', username=user.username) }}" method="post">
           {{ form.hidden_tag() }}
           {{ form.submit(value=_('Follow'), class_='btn btn-primary btn-sm') }}

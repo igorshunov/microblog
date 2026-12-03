@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_field, render_submit %}
+
+{% block content %}
+  <h1>{{ _('Send Message to %(recipient)s', recipient=recipient) }}</h1>
+  <form method="post" novalidate class="col-md-8">
+    {{ form.hidden_tag() }}
+    {{ render_field(form.message, rows=4) }}
+    {{ render_submit(form.submit) }}
+  </form>
+{% endblock %}

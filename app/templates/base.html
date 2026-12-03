@@ -19,6 +19,13 @@
           <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">{{ _('Login') }}</a></li>
           <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.register') }}">{{ _('Register') }}</a></li>
         {% else %}
+          {% set unread = current_user.unread_message_count() %}
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('main.messages') }}">{{ _('Messages') }}
+              <span id="message_count" class="badge text-bg-danger{{ '' if unread else ' d-none' }}"
+                    data-notifications-url="{{ url_for('main.notifications') }}">{{ unread }}</span>
+            </a>
+          </li>
           <li class="nav-item"><a class="nav-link" href="{{ url_for('main.user', username=current_user.username) }}">{{ _('Profile') }}</a></li>
           <li class="nav-item">
             <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
@@ -44,5 +51,6 @@
     {% endwith %}
     {% block content %}{% endblock %}
   </main>
+  <script src="{{ url_for('static', filename='notifications.js') }}" defer></script>
 </body>
 </html>
