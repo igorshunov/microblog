@@ -24,6 +24,11 @@ def env_bool(name, default=False):
     return value.lower() in {"1", "true", "yes", "on"}
 
 
+def env_list(name):
+    """Comma-separated variable -> list of non-empty strings."""
+    return [item.strip() for item in (env_str(name) or "").split(",") if item.strip()]
+
+
 def env_int(name, default):
     value = env_str(name)
     return int(value) if value is not None else default
@@ -52,7 +57,7 @@ class Config:
     MAIL_PASSWORD = env_str("MAIL_PASSWORD")
     MAIL_DEFAULT_SENDER = env_str("MAIL_DEFAULT_SENDER", "Microblog <noreply@localhost>")
     MAIL_ASYNC = env_bool("MAIL_ASYNC", True)
-    ADMINS = [a.strip() for a in os.environ.get("ADMINS", "").split(",") if a.strip()]
+    ADMINS = env_list("ADMINS")
     LANGUAGES = ["ru", "en"]
     BABEL_DEFAULT_LOCALE = env_str("DEFAULT_LOCALE", "ru")
     BABEL_DEFAULT_TIMEZONE = env_str("TIMEZONE", "Europe/Moscow")
@@ -63,6 +68,8 @@ class Config:
     PROXY_FIX_HOPS = env_int("PROXY_FIX_HOPS", 0)
     SEARCH_FTS_CONFIG = env_str("SEARCH_FTS_CONFIG", "russian")
     POSTS_PER_PAGE = env_int("POSTS_PER_PAGE", 10)
+    # Host names the site answers to (comma-separated); protects reset links from Host spoofing.
+    TRUSTED_HOSTS = env_list("TRUSTED_HOSTS") or None
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = env_bool("SESSION_COOKIE_SECURE", False)
 

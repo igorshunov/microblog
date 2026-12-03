@@ -79,3 +79,10 @@ def test_blank_environment_values_count_as_unset(monkeypatch):
     assert config.env_str("MAIL_SERVER") is None
     monkeypatch.setenv("POSTS_PER_PAGE", "25")
     assert config.env_int("POSTS_PER_PAGE", 10) == 25
+
+
+def test_comma_separated_lists(monkeypatch):
+    monkeypatch.setenv("ADMINS", " a@example.com, ,b@example.com ")
+    monkeypatch.setenv("TRUSTED_HOSTS", "")
+    assert config.env_list("ADMINS") == ["a@example.com", "b@example.com"]
+    assert config.env_list("TRUSTED_HOSTS") == []

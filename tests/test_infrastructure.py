@@ -110,3 +110,30 @@ def test_proxy_headers_are_trusted_only_when_configured(app):
     assert proxied.test_client().get("/where", headers=headers).get_data(as_text=True) == (
         "https://blog.example.org/index"
     )
+
+
+def test_untrusted_host_is_rejected_when_trusted_hosts_are_configured():
+    class HostConfig(EnglishTestConfig):
+        TRUSTED_HOSTS = ["blog.example.org"]
+
+    client = create_app(HostConfig).test_client()
+    assert client.get("/healthz", base_url="http://blog.example.org").status_code == 200
+    assert client.get("/healthz", base_url="http://evil.example").status_code == 400
+
+
+def test_every_template_compiles(app):
+    names = app.jinja_env.list_templates(extensions=["html", "txt"])
+    assert len(names) > 20
+    for name in names:
+        app.jinja_env.get_template(name)
+
+
+def test_forbidden_page(app):
+    from flask import abort
+
+    @app.route("/forbidden")
+    def forbidden():
+        abort(403)
+
+    response = app.test_client().get("/forbidden", headers={"Accept": "text/html"})
+    assert response.status_code == 403 and "Access denied" in response.get_data(as_text=True)

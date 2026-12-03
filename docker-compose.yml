@@ -16,6 +16,7 @@ services:
       APP_ENV: production
       SECRET_KEY: ${SECRET_KEY:?SECRET_KEY must be set in .env}
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-microblog}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}@db:5432/${POSTGRES_DB:-microblog}
+      TRUSTED_HOSTS: ${TRUSTED_HOSTS:-}
       PROXY_FIX_HOPS: ${PROXY_FIX_HOPS:-1}
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-0}
       SEED_ON_START: ${SEED_ON_START:-0}

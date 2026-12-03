@@ -96,7 +96,8 @@ docker compose logs web      # там же будет пароль демо-по
 Сервисы: `web` (Flask + gunicorn, порт `127.0.0.1:8100` → 8000 контейнера) и `db` (PostgreSQL 16, том
 `pgdata`, healthcheck `pg_isready`). `boot.sh` при старте выполняет `flask db upgrade`, затем запускает
 gunicorn. Порт привязан к 127.0.0.1: наружу приложение публикуется через обратный прокси (nginx, Caddy)
-с HTTPS; в этом случае в `.env` стоит `SESSION_COOKIE_SECURE=1`. В режиме `APP_ENV=production` без
+с HTTPS; в этом случае в `.env` стоят `SESSION_COOKIE_SECURE=1` и `TRUSTED_HOSTS=ваш.домен` (ссылки сброса
+пароля строятся по адресу запроса, поэтому подменённый заголовок Host должен отклоняться). В режиме `APP_ENV=production` без
 `SECRET_KEY` приложение не запускается.
 
 Резервная копия базы: `./scripts/backup.sh` (файл `backups/microblog_ДАТА.sql.gz`), восстановление:
