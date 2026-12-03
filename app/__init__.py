@@ -24,9 +24,12 @@ def create_app(config_class=None):
     mail.init_app(app)
     configure_logging(app)
 
+    from app.api import bp as api_bp
     from app.auth import bp as auth_bp
     from app.main import bp as main_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp, url_prefix="/auth")
+    app.register_blueprint(api_bp, url_prefix="/api")
+    csrf.exempt(api_bp)  # the API authenticates with Basic / Bearer tokens, not cookies
     return app

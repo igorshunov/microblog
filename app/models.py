@@ -1,6 +1,7 @@
 """Database models (PostgreSQL in production, SQLite in development and tests)."""
 
-from datetime import UTC, datetime
+import secrets
+from datetime import UTC, datetime, timedelta
 from hashlib import md5, sha256
 from time import time
 
@@ -36,6 +37,20 @@ def utcnow():
     return datetime.now(UTC)
 
 
+def as_utc(value):
+    """SQLite returns naive datetimes; every stored time is UTC."""
+    return value if value is None or value.tzinfo else value.replace(tzinfo=UTC)
+
+
+def to_utc_iso(value):
+    value = as_utc(value)
+    return value.isoformat() if value else None
+
+
+def hash_token(token):
+    return sha256(token.encode("utf-8")).hexdigest()
+
+
 # Self-referential many-to-many: follower_id follows followed_id.
 followers_table = Table(
     "followers",
@@ -58,6 +73,9 @@ class User(UserMixin, db.Model):
     about_me: Mapped[str | None] = mapped_column(String(140))
     last_seen: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=utcnow)
     last_message_read_time: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Only a SHA-256 of the API token is stored, never the token itself.
+    token_hash: Mapped[str | None] = mapped_column(String(64), index=True, unique=True)
+    token_expiration: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     posts: WriteOnlyMapped["Post"] = relationship(back_populates="author", passive_deletes=True)
     following: WriteOnlyMapped["User"] = relationship(
@@ -116,6 +134,24 @@ class User(UserMixin, db.Model):
         except (jwt.InvalidTokenError, KeyError):
             return None
         if user is None or payload.get("fp") != user.reset_fingerprint():
+            return None
+        return user
+
+    def get_token(self, expires_in=3600):
+        """Issue a new API token (the previous one stops working)."""
+        token = secrets.token_urlsafe(32)
+        self.token_hash = hash_token(token)
+        self.token_expiration = utcnow() + timedelta(seconds=expires_in)
+        return token
+
+    def revoke_token(self):
+        self.token_hash = None
+        self.token_expiration = None
+
+    @staticmethod
+    def check_token(token):
+        user = db.session.scalar(select(User).where(User.token_hash == hash_token(token)))
+        if user is None or as_utc(user.token_expiration) <= utcnow():
             return None
         return user
 
@@ -187,7 +223,7 @@ class Post(db.Model):
     author: Mapped[User] = relationship(back_populates="posts")
 
     def __repr__(self):
-        return f"<Post {self.body}>"
+        return f"<Post {self.id}>"
 
 
 # Full-text index used by app.search on PostgreSQL (SQLite has no to_tsvector).
@@ -214,9 +250,6 @@ class Message(db.Model):
         foreign_keys=[recipient_id], back_populates="messages_received"
     )
 
-    def __repr__(self):
-        return f"<Message {self.body}>"
-
 
 class Notification(db.Model):
     __tablename__ = "notifications"
@@ -230,7 +263,7 @@ class Notification(db.Model):
     user: Mapped[User] = relationship(back_populates="notifications")
 
     def to_dict(self):
-        return {"name": self.name, "data": self.payload, "timestamp": self.timestamp.isoformat()}
+        return {"name": self.name, "data": self.payload, "timestamp": to_utc_iso(self.timestamp)}
 
 
 @login.user_loader
