@@ -6,8 +6,8 @@ import httpx
 from mcp.server.mcpserver.exceptions import ToolError
 
 TOKEN_HELP = (
-    "Create a new token in Microblog: Profile -> Edit profile -> AI agents (MCP) "
-    "(создайте новый токен: Профиль -> Редактировать профиль -> AI-агенты)."
+    "Create a new token in Microblog: Profile -> Edit profile -> AI agent access (MCP) "
+    "(создайте новый токен: Профиль -> Редактирование профиля -> Доступ для AI-агентов)."
 )
 
 

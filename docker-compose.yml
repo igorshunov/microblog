@@ -1,4 +1,4 @@
-# Microblog: web (Flask + gunicorn) and db (PostgreSQL).
+# Microblog: web (Flask + gunicorn), mcp (MCP server for AI agents) and db (PostgreSQL).
 # Usage: cp .env.example .env, fill in SECRET_KEY and POSTGRES_PASSWORD, then
 #        docker compose up -d --build
 services:
@@ -25,6 +25,8 @@ services:
       DEFAULT_LOCALE: ${DEFAULT_LOCALE:-ru}
       TIMEZONE: ${TIMEZONE:-Europe/Moscow}
       POSTS_PER_PAGE: ${POSTS_PER_PAGE:-10}
+      MCP_PUBLIC_URL: ${MCP_PUBLIC_URL:-}
+      MCP_TOKEN_TTL_DAYS: ${MCP_TOKEN_TTL_DAYS:-30}
       GUNICORN_WORKERS: ${GUNICORN_WORKERS:-2}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       MAIL_SERVER: ${MAIL_SERVER:-}
@@ -36,6 +38,33 @@ services:
       ADMINS: ${ADMINS:-}
     volumes:
       - applogs:/app/logs
+
+  # MCP server for AI agents: a separate process (same image) that talks to `web` only through
+  # the REST API. The reverse proxy publishes it as https://<site>/mcp -> 127.0.0.1:8200.
+  mcp:
+    build: .
+    image: microblog:latest
+    restart: unless-stopped
+    depends_on:
+      - web
+    entrypoint: ["python", "-m", "mcp_server"]
+    ports:
+      - "127.0.0.1:8200:8200"
+    environment:
+      MICROBLOG_API_URL: http://web:8000/api
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "8200"
+      MCP_PATH: /mcp
+      # Host names accepted in the Host header (DNS rebinding protection); defaults to the
+      # site's own TRUSTED_HOSTS. Empty = no host check.
+      MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS:-${TRUSTED_HOSTS:-}}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8200/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
   db:
     image: postgres:16-alpine

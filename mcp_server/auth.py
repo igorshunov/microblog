@@ -5,7 +5,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 NO_TOKEN = (
     "No API token. Configure your MCP client to send the header "
     "'Authorization: Bearer <token>' with a token created in Microblog "
-    "(Profile -> Edit profile -> AI agents (MCP)). "
+    "(Profile -> Edit profile -> AI agent access (MCP)). "
     "Токен не передан: добавьте заголовок Authorization: Bearer <токен> в настройках MCP-клиента."
 )
 
