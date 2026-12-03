@@ -8,6 +8,8 @@
 flowchart LR
     Browser["Браузер<br/>Jinja2 + Bootstrap 5 (CDN)"] -->|HTTP, формы, CSRF| Web
     Client["API-клиент<br/>curl / скрипт"] -->|"/api, Basic → Bearer"| Web
+    Agent["AI-агент<br/>Claude Code / Claude Desktop"] -->|"/mcp, Streamable HTTP, Bearer"| MCP
+    MCP["MCP-сервер<br/>mcp_server/, отдельный процесс"] -->|"HTTP /api, тот же Bearer, httpx"| Web
     subgraph Web["Flask-приложение (gunicorn)"]
         main[main] --- auth[auth]
         auth --- api[api]
@@ -43,10 +45,18 @@ flowchart LR
 | `app/i18n.py`, `translations/` | выбор языка (по умолчанию ru), каталоги переводов | `extensions` |
 | `app/log.py`, `app/security.py` | логирование с ротацией; заголовки безопасности, поддержка прокси | — |
 | `app/cli.py` | команда `flask seed` | `models` |
+| `app/main/agent_access.py` | раздел «Доступ для AI-агентов (MCP)»: выпуск, однократный показ и отзыв токена | `models`, `tokens` |
+| `mcp_server/` | MCP-сервер для AI-агентов: инструменты, ресурс, подсказка; отдельный процесс | только REST API `/api` по HTTP |
 
 Контракты между модулями простые: blueprint'ы не импортируют друг друга (кроме `errors` → `api.errors`
 ради единого формата JSON-ошибки); вся работа с данными идёт через модели; поиск скрыт за интерфейсом
 `posts_query(text)`, и добавить ещё одну СУБД можно, зарегистрировав класс в `BACKENDS`.
+
+`mcp_server/` — самый «внешний» модуль: он не импортирует `app/` и не обращается к базе данных. Его единственный
+контракт с остальной системой — REST API (`app/api/`): MCP-инструмент превращается в HTTP-запрос, а токен
+пользователя пересылается из заголовка запроса MCP в заголовок запроса к REST API. Поэтому изменение формата
+REST API ломает тесты `tests/test_mcp_tools.py`, а замена Flask на другой бэкенд с тем же API не требует правок
+в `mcp_server/`. Подробности — в [mcp.md](mcp.md).
 
 ## Сторонние компоненты и интеграции
 
@@ -59,6 +69,9 @@ flowchart LR
 | Flask-Mail + SMTP | письма для сброса пароля | `email.py` |
 | Flask-Babel | локализация интерфейса, форматы дат | `i18n.py`, `translations/` |
 | Flask-HTTPAuth | Basic и Bearer аутентификация API | `api/auth.py` |
+| MCP Python SDK (`mcp`) | протокол MCP: описание инструментов, Streamable HTTP, JSON Schema параметров | `mcp_server/server.py` |
+| httpx | асинхронные запросы MCP-сервера к REST API | `mcp_server/api.py` |
+| uvicorn / Starlette | ASGI-сервер и приложение MCP (приходят вместе с `mcp`) | `python -m mcp_server` |
 | PyJWT | подписанные одноразовые ссылки для сброса пароля | `tokens.py` |
 | psycopg 3 | драйвер PostgreSQL | `DATABASE_URL=postgresql+psycopg://…` |
 | gunicorn | WSGI-сервер в контейнере | `boot.sh` |
@@ -73,6 +86,17 @@ flowchart LR
 4. `after_request` добавляет заголовки безопасности. Ошибка → обработчик из `app/errors` (HTML или JSON,
    `db.session.rollback()` для 500).
 
+## Жизненный цикл вызова MCP
+
+1. Агент отправляет `POST /mcp` (JSON-RPC `tools/call`) с заголовком `Authorization: Bearer <токен>`;
+   Caddy передаёт запрос на `127.0.0.1:8200`.
+2. MCP-сервер (без сессий, `stateless_http`) проверяет Host, разбирает JSON-RPC, проверяет аргументы по
+   JSON Schema и вызывает инструмент; тот берёт токен из заголовков именно этого запроса.
+3. Клиент `mcp_server/api.py` отправляет запрос в REST API (`http://web:8000/api/...`) с тем же токеном.
+4. REST API проверяет токен (SHA-256 в базе, срок действия), выполняет действие через модели и отвечает JSON.
+5. MCP-сервер упрощает ответ (`shape.py`) и возвращает его агенту; ошибка REST API превращается в результат
+   инструмента с `isError=true` и понятным сообщением.
+
 ## Отладка
 
 * Журнал `logs/microblog.log` (ротация: 1 МБ × 10 файлов) и консоль; уровень — `LOG_LEVEL`.
@@ -83,7 +107,7 @@ flowchart LR
 
 ## Тестирование
 
-`uv run pytest` — более 120 тестов на SQLite в памяти (`TestingConfig`), каждый тест получает чистую БД.
+`uv run pytest` — более 230 тестов на SQLite в памяти (`TestingConfig`), каждый тест получает чистую БД.
 
 | Файл | Что проверяет |
 |---|---|
@@ -91,6 +115,10 @@ flowchart LR
 | `tests/test_auth.py` | регистрация, вход/выход, открытый редирект, сброс пароля, CSRF |
 | `tests/test_main.py` | записи, профили, подписки, пагинация, поиск, сообщения, смена языка, страницы ошибок |
 | `tests/test_api.py` | токены, пользователи, записи, права доступа, валидация, формат ошибок |
+| `tests/test_api_social.py` | `/api/me`, поиск по имени, подписки, поиск записей, сообщения |
+| `tests/test_mcp_tools.py` | все инструменты MCP через настоящий протокол: клиент MCP → ASGI → REST-клиент → Flask |
+| `tests/test_mcp_units.py` | настройки MCP-сервера, разбор заголовка, ошибки клиента REST API |
+| `tests/test_agent_access.py` | раздел токена на странице профиля: создание, показ один раз, отзыв, CSRF, русский язык |
 | `tests/test_search.py` | выбор бэкенда поиска, SQL для PostgreSQL, защита от инъекций |
 | `tests/test_infrastructure.py` | почта, ротация логов, прокси |
 | `tests/test_cli_and_config.py` | `flask seed`, конфигурация |

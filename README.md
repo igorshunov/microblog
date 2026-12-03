@@ -1,9 +1,10 @@
 # Microblog
 
-[![Maintainability](https://api.codeclimate.com/v1/badges/CODECLIMATE_ID/maintainability)](https://codeclimate.com/github/GITHUB_USER/microblog/maintainability)
+[![Maintainability](https://api.codeclimate.com/v1/badges/CODECLIMATE_ID/maintainability)](https://codeclimate.com/github/igorshunov/microblog/maintainability)
 
 Веб-приложение «Микроблог» на Flask: пользователи пишут короткие записи, подписываются друг на друга,
-переписываются в личных сообщениях, ищут по записям и работают с сайтом через REST API.
+переписываются в личных сообщениях, ищут по записям и работают с сайтом через REST API; AI-агенты
+(Claude Code, Claude Desktop и другие MCP-клиенты) пользуются сервисом через собственный MCP-сервер.
 
 Учебный проект выполнен по [Flask Mega-Tutorial](https://blog.miguelgrinberg.com/post/the-flask-mega-tutorial-part-i-hello-world)
 Мигеля Гринберга. Идея взята из каталога
@@ -11,8 +12,10 @@
 Практика по ПМ.02 «Интеграция программных модулей» и ПМ.11 «Проектирование, администрирование и защита
 баз данных», специальность 09.02.07. Автор: Игорь Горшунов, группа 15.ИСиП.23.О-ЗФ.С.1.ХК.
 
-* **Развёрнутый сайт:** `DEPLOY_URL` (подставить адрес после развёртывания)
-* **Code Climate:** бейдж выше (подставить `CODECLIMATE_ID` и `GITHUB_USER` после подключения репозитория)
+* **Развёрнутый сайт:** <https://igorcollege1.vps.webdock.cloud>
+* **Репозиторий:** <https://github.com/igorshunov/microblog>
+* **MCP-сервер для AI-агентов:** `https://igorcollege1.vps.webdock.cloud/mcp` (см. «Как подключить AI-агента»)
+* **Code Climate:** бейдж выше (подставить `CODECLIMATE_ID` после подключения репозитория в Code Climate)
 
 ### Тестовый аккаунт
 
@@ -36,8 +39,13 @@
 * Поиск по записям — отдельный подключаемый модуль `app/search.py`: в PostgreSQL полнотекстовый
   (`to_tsvector` / `plainto_tsquery`, GIN-индекс, учёт словоформ), в SQLite — `ILIKE`-запасной вариант.
   Заменяет Elasticsearch из оригинального туториала.
-* REST API `/api`: токен по HTTP Basic, дальше `Authorization: Bearer`; пользователи, подписчики, записи,
-  ленты, JSON-ошибки. В базе хранится только хеш токена.
+* REST API `/api`: токен по HTTP Basic, дальше `Authorization: Bearer`; пользователи, подписчики, подписки,
+  записи, ленты, поиск, личные сообщения, JSON-ошибки. В базе хранится только хеш токена.
+* **MCP-сервер для AI-агентов** (`mcp_server/`): отдельный процесс на официальном MCP SDK, транспорт
+  Streamable HTTP по адресу `/mcp`, 12 инструментов (лента, поиск, профили, публикация, подписки, сообщения),
+  ресурс и подсказка. С REST API связан только по HTTP, токен пользователя пересылается в каждом запросе.
+  Токен создаётся и отзывается на странице «Редактировать профиль» (раздел «Доступ для AI-агентов (MCP)»).
+  Подробности: [docs/mcp.md](docs/mcp.md).
 * Интерфейс на русском языке по умолчанию, английский переключается кнопками RU / EN (Flask-Babel).
 * Собственные страницы 404 / 403 / 500, журнал с ротацией файлов, команда `flask seed`, проверка `GET /healthz`.
 
@@ -51,6 +59,7 @@
 |---|---|
 | Frontend | Jinja2, Bootstrap 5 (CDN), немного JavaScript для счётчика сообщений |
 | Backend | Python 3.12, Flask 3, SQLAlchemy 2 (Flask-SQLAlchemy), Flask-Migrate (Alembic), Flask-Login, Flask-WTF, Flask-Mail, Flask-Babel, Flask-HTTPAuth, gunicorn |
+| MCP-сервер | MCP Python SDK (`mcp` 2.x, Streamable HTTP), httpx, uvicorn / Starlette |
 | База данных | PostgreSQL 16 (psycopg 3); SQLite для разработки и тестов |
 | Инструменты | uv, pytest, ruff, Docker, Docker Compose, Code Climate |
 
@@ -61,10 +70,11 @@ microblog.py            точка входа (flask run, gunicorn microblog:app
 config.py               настройки из переменных окружения
 app/                    приложение: auth, main, api, errors, models.py, search.py, email.py, ...
   templates/ static/ translations/ru/
+mcp_server/             MCP-сервер для AI-агентов (отдельный процесс, ходит только в REST API)
 migrations/             миграции Alembic (0001-0006)
 tests/                  pytest
-docs/                   er.md, schema.sql, db-admin.md, roles.sql, architecture.md
-scripts/                backup.sh, restore.sh, export_schema.py
+docs/                   er.md, schema.sql, db-admin.md, roles.sql, architecture.md, mcp.md
+scripts/                backup.sh, restore.sh, export_schema.py, mcp_client_check.py
 Dockerfile docker-compose.yml boot.sh .env.example
 ```
 
@@ -93,11 +103,13 @@ docker compose up -d --build
 docker compose logs web      # там же будет пароль демо-пользователя, если он сгенерирован
 ```
 
-Сервисы: `web` (Flask + gunicorn, порт `127.0.0.1:8100` → 8000 контейнера) и `db` (PostgreSQL 16, том
+Сервисы: `web` (Flask + gunicorn, порт `127.0.0.1:8100` → 8000 контейнера), `mcp` (MCP-сервер, тот же образ,
+порт `127.0.0.1:8200`, ходит в `http://web:8000/api`) и `db` (PostgreSQL 16, том
 `pgdata`, healthcheck `pg_isready`). `boot.sh` при старте выполняет `flask db upgrade`, затем запускает
 gunicorn. Порт привязан к 127.0.0.1: наружу приложение публикуется через обратный прокси (nginx, Caddy)
 с HTTPS; в этом случае в `.env` стоят `SESSION_COOKIE_SECURE=1` и `TRUSTED_HOSTS=ваш.домен` (ссылки сброса
-пароля строятся по адресу запроса, поэтому подменённый заголовок Host должен отклоняться). В режиме `APP_ENV=production` без
+пароля строятся по адресу запроса, поэтому подменённый заголовок Host должен отклоняться). Обратный прокси
+направляет `/mcp` на порт 8200, а всё остальное на 8100 (пример для Caddy — в [docs/mcp.md](docs/mcp.md)). В режиме `APP_ENV=production` без
 `SECRET_KEY` приложение не запускается.
 
 Резервная копия базы: `./scripts/backup.sh` (файл `backups/microblog_ДАТА.sql.gz`), восстановление:
@@ -106,8 +118,8 @@ gunicorn. Порт привязан к 127.0.0.1: наружу приложен�
 ## Тесты и качество кода
 
 ```bash
-uv run pytest -q                     # 127 тестов, SQLite в памяти
-uv run pytest --cov=app              # покрытие
+uv run pytest -q                     # 239 тестов, SQLite в памяти
+uv run pytest --cov=app --cov=mcp_server   # покрытие
 uv run ruff check . && uv run ruff format --check .
 uv run python scripts/export_schema.py --check    # docs/schema.sql соответствует моделям
 ```
@@ -133,9 +145,46 @@ curl -H "Authorization: Bearer $TOKEN" -X DELETE http://127.0.0.1:5000/api/token
 | `GET /api/users/<id>/followers`, `/following`, `/posts` | подписчики, подписки, записи пользователя |
 | `GET /api/posts`, `GET /api/posts/<id>`, `POST /api/posts`, `DELETE /api/posts/<id>` | записи |
 | `GET /api/feed` | лента: свои записи и записи тех, на кого подписан |
+| `GET /api/me`, `GET /api/users/by-username/<имя>` | текущий пользователь; профиль по имени |
+| `POST /api/users/<id>/follow`, `DELETE /api/users/<id>/follow` | подписаться / отписаться |
+| `GET /api/search/posts?q=` | поиск записей |
+| `GET /api/messages`, `POST /api/users/<id>/messages` | входящие сообщения; отправить сообщение |
 
 Списки постраничные: `?page=` и `?per_page=` (не более 100), в ответе блоки `_meta` и `_links`.
 Ошибки приходят в JSON: `{"error": "Not Found", "message": "..."}`.
+
+## Как подключить AI-агента
+
+MCP-сервер даёт AI-агенту 12 инструментов: `whoami`, `get_feed`, `explore`, `search_posts`, `get_user`,
+`list_followers`, `list_following`, `list_messages`, `create_post`, `follow`, `unfollow`, `send_message`.
+Агент действует от имени пользователя, чей токен ему выдан.
+
+1. Войдите на сайт и откройте **Профиль → Редактировать профиль → «Доступ для AI-агентов (MCP)»**, нажмите
+   «Создать токен доступа». Токен показывается один раз; рядом готовые настройки с подставленным токеном.
+2. Подключите клиента:
+
+```bash
+# Claude Code
+claude mcp add --transport http microblog https://igorcollege1.vps.webdock.cloud/mcp \
+  --header "Authorization: Bearer <ТОКЕН>"
+```
+
+```json
+{
+  "mcpServers": {
+    "microblog": {
+      "type": "http",
+      "url": "https://igorcollege1.vps.webdock.cloud/mcp",
+      "headers": { "Authorization": "Bearer <ТОКЕН>" }
+    }
+  }
+}
+```
+
+Конфигурация для Claude Desktop (через `mcp-remote`), Python-клиент, развёртывание, переменные окружения и
+замечания по безопасности — в [docs/mcp.md](docs/mcp.md). Локально: `uv run flask run`, затем
+`uv run python -m mcp_server` (адрес `http://127.0.0.1:8200/mcp`); проверка реальным клиентом —
+`uv run python scripts/mcp_client_check.py http://127.0.0.1:8200/mcp --token-file токен.txt`.
 
 ## База данных
 
@@ -172,5 +221,7 @@ uv run pybabel compile -d app/translations
 | Страницы ошибок, журнал | `app/errors/`, `app/log.py` | любой несуществующий адрес; `logs/microblog.log` |
 | Демо-данные | `app/cli.py` | `flask seed` |
 | Язык интерфейса | `app/i18n.py`, `app/translations/` | `/language/ru`, `/language/en` |
+| Токен для AI-агента (создать, отозвать) | `app/main/agent_access.py`, `app/templates/_agent_access.html` | `/edit_profile`, `POST /agent_token`, `POST /agent_token/revoke` |
+| MCP-сервер | `mcp_server/` | `/mcp` (порт 8200), `/healthz` |
 
 Архитектура и интеграции модулей описаны в [docs/architecture.md](docs/architecture.md).
