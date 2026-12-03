@@ -33,6 +33,15 @@ class Config:
     SQLALCHEMY_DATABASE_URI = normalize_database_url(os.environ.get("DATABASE_URL")) or (
         "sqlite:///" + str(basedir / "app.db")
     )
+    MAIL_SERVER = os.environ.get("MAIL_SERVER")
+    MAIL_PORT = int(os.environ.get("MAIL_PORT") or 25)
+    MAIL_USE_TLS = env_bool("MAIL_USE_TLS")
+    MAIL_USE_SSL = env_bool("MAIL_USE_SSL")
+    MAIL_USERNAME = os.environ.get("MAIL_USERNAME")
+    MAIL_PASSWORD = os.environ.get("MAIL_PASSWORD")
+    MAIL_DEFAULT_SENDER = os.environ.get("MAIL_DEFAULT_SENDER") or "Microblog <noreply@localhost>"
+    MAIL_ASYNC = env_bool("MAIL_ASYNC", True)
+    ADMINS = [a.strip() for a in os.environ.get("ADMINS", "").split(",") if a.strip()]
     POSTS_PER_PAGE = int(os.environ.get("POSTS_PER_PAGE", 10))
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = env_bool("SESSION_COOKIE_SECURE", False)
@@ -58,6 +67,9 @@ class TestingConfig(Config):
     SECRET_KEY = "testing-secret-key-not-for-production-0123456789"
     SQLALCHEMY_DATABASE_URI = "sqlite://"
     WTF_CSRF_ENABLED = False
+    MAIL_SERVER = "localhost"
+    MAIL_SUPPRESS_SEND = True
+    MAIL_ASYNC = False
 
 
 CONFIGS = {

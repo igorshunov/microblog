@@ -1,8 +1,11 @@
 """Database models (PostgreSQL in production, SQLite in development and tests)."""
 
 from datetime import UTC, datetime
-from hashlib import md5
+from hashlib import md5, sha256
+from time import time
 
+import jwt
+from flask import current_app
 from flask_login import UserMixin
 from sqlalchemy import (
     CheckConstraint,
@@ -76,6 +79,29 @@ class User(UserMixin, db.Model):
         """Gravatar identicon URL derived from the e-mail address."""
         digest = md5(self.email.lower().encode("utf-8"), usedforsecurity=False).hexdigest()
         return f"https://www.gravatar.com/avatar/{digest}?d=identicon&s={size}"
+
+    def reset_fingerprint(self):
+        """Changes whenever the password changes, so used reset tokens die."""
+        return sha256(self.password_hash.encode("utf-8")).hexdigest()[:16]
+
+    def get_reset_password_token(self, expires_in=600):
+        payload = {
+            "reset_password": self.id,
+            "fp": self.reset_fingerprint(),
+            "exp": time() + expires_in,
+        }
+        return jwt.encode(payload, current_app.config["SECRET_KEY"], algorithm="HS256")
+
+    @staticmethod
+    def verify_reset_password_token(token):
+        try:
+            payload = jwt.decode(token, current_app.config["SECRET_KEY"], algorithms=["HS256"])
+            user = db.session.get(User, payload["reset_password"])
+        except (jwt.InvalidTokenError, KeyError):
+            return None
+        if user is None or payload.get("fp") != user.reset_fingerprint():
+            return None
+        return user
 
     def follow(self, user):
         if not self.is_following(user):
