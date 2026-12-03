@@ -2,8 +2,12 @@
 
 import sqlite3
 
+from flask_babel import Babel
+from flask_babel import lazy_gettext as _l
+from flask_login import LoginManager
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
+from flask_wtf import CSRFProtect
 from sqlalchemy import MetaData, event
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase
@@ -24,6 +28,12 @@ class Base(DeclarativeBase):
 
 db = SQLAlchemy(model_class=Base)
 migrate = Migrate(render_as_batch=True)
+login = LoginManager()
+login.login_view = "auth.login"
+login.login_message = _l("Please log in to access this page.")
+login.login_message_category = "warning"
+babel = Babel()
+csrf = CSRFProtect()
 
 
 @event.listens_for(Engine, "connect")
