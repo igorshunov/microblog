@@ -31,6 +31,12 @@ def register_blueprints(app):
     csrf.exempt(api_bp)  # the API authenticates with Basic / Bearer tokens, not cookies
 
 
+def register_commands(app):
+    from app.cli import seed_command
+
+    app.cli.add_command(seed_command)
+
+
 def create_app(config_class=None):
     config_class = config_class or config_for_env()
     config_class.validate()
@@ -42,5 +48,6 @@ def create_app(config_class=None):
     register_extensions(app)
     register_blueprints(app)
     init_security(app)
+    register_commands(app)
     configure_logging(app)
     return app
