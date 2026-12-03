@@ -15,7 +15,10 @@ services:
     environment:
       APP_ENV: production
       SECRET_KEY: ${SECRET_KEY:?SECRET_KEY must be set in .env}
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-microblog}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}@db:5432/${POSTGRES_DB:-microblog}
+      # The application role (APP_DB_*) and the migration role (MIGRATE_DB_*) default to the database
+      # superuser; in production they are microblog_app and microblog_owner from docs/roles.sql.
+      DATABASE_URL: postgresql+psycopg://${APP_DB_USER:-${POSTGRES_USER:-microblog}}:${APP_DB_PASSWORD:-${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}}@db:5432/${POSTGRES_DB:-microblog}
+      MIGRATE_DATABASE_URL: postgresql+psycopg://${MIGRATE_DB_USER:-${POSTGRES_USER:-microblog}}:${MIGRATE_DB_PASSWORD:-${POSTGRES_PASSWORD}}@db:5432/${POSTGRES_DB:-microblog}
       # The mcp service calls the API by the internal name `web`, so it is always trusted too.
       TRUSTED_HOSTS: ${TRUSTED_HOSTS:+${TRUSTED_HOSTS},web}
       PROXY_FIX_HOPS: ${PROXY_FIX_HOPS:-1}
@@ -23,6 +26,8 @@ services:
       SEED_ON_START: ${SEED_ON_START:-0}
       DEMO_USER: ${DEMO_USER:-}
       DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      # The shared demo login cannot be renamed or have its e-mail / password changed.
+      PROTECTED_USERS: ${DEMO_USER:-}
       DEFAULT_LOCALE: ${DEFAULT_LOCALE:-ru}
       TIMEZONE: ${TIMEZONE:-Europe/Moscow}
       POSTS_PER_PAGE: ${POSTS_PER_PAGE:-10}

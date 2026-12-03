@@ -1,9 +1,15 @@
 #!/bin/sh
 # Container entrypoint: apply database migrations, optionally seed demo data, start gunicorn.
+# Migrations run as the schema owner (MIGRATE_DATABASE_URL) when it is set; the application itself
+# connects with DATABASE_URL, which may be a role without DDL rights (docs/roles.sql).
 set -e
 
+migrate() {
+    DATABASE_URL="${MIGRATE_DATABASE_URL:-$DATABASE_URL}" flask db upgrade
+}
+
 attempt=0
-until flask db upgrade; do
+until migrate; do
     attempt=$((attempt + 1))
     if [ "$attempt" -ge 10 ]; then
         echo "Database is not reachable or the migration failed; giving up." >&2

@@ -19,9 +19,11 @@ psql -U postgres -d microblog -v owner_password=... -v app_password=... -v reado
 
 Проверка (результат реального прогона): `microblog_app` вставляет строки, но `DROP TABLE posts` даёт
 `must be owner of table posts`; `microblog_readonly` на `SELECT password_hash FROM users` получает
-`permission denied`. В `docker-compose.yml` для простоты приложение подключается владельцем базы;
-для боевой эксплуатации миграции выполняются от `microblog_owner`, а в `DATABASE_URL` указывается
-`microblog_app`. Доступ к PostgreSQL снаружи закрыт: порт БД в compose не публикуется, к ней ходит
+`permission denied`. В `docker-compose.yml` роли задаются переменными: приложение подключается как
+`APP_DB_USER` (`DATABASE_URL`), миграции при старте контейнера (`boot.sh`) выполняются как `MIGRATE_DB_USER`
+(`MIGRATE_DATABASE_URL`). Если переменные пусты (локальный запуск), обе роли — суперпользователь базы.
+На боевом сервере приложение работает под `microblog_app`, миграции — под `microblog_owner`
+(скрипт применения ролей к работающей базе — `deploy/apply_db_roles.sh` в папке практики). Доступ к PostgreSQL снаружи закрыт: порт БД в compose не публикуется, к ней ходит
 только контейнер `web` по внутренней сети.
 
 ## 2. Конфигурация
@@ -41,13 +43,16 @@ psql -U postgres -d microblog -v owner_password=... -v app_password=... -v reado
 ```bash
 ./scripts/backup.sh                      # backups/microblog_YYYY-MM-DD_HHMMSS.sql.gz
 KEEP_DAYS=30 ./scripts/backup.sh         # хранить 30 дней (по умолчанию 14)
-./scripts/restore.sh backups/microblog_2026-12-03_031500.sql.gz
+./scripts/restore.sh backups/microblog_2026-12-03_031500.sql.gz              # в рабочую базу
+./scripts/restore.sh backups/microblog_2026-12-03_031500.sql.gz restore_test # в новую базу, для проверки
 ```
 
 `backup.sh` выполняет `pg_dump --clean --if-exists --no-owner` внутри контейнера `db`, сжимает вывод,
 проверяет архив (`gzip -t`), выставляет права `600` и удаляет копии старше `KEEP_DAYS`. Расписание — cron:
 `15 3 * * * cd /srv/microblog && ./scripts/backup.sh`. Копия — логическая (SQL), её можно развернуть в
-любой версии PostgreSQL. Копию нужно периодически проверять восстановлением в пустую базу.
+любой версии PostgreSQL. Копию нужно периодически проверять восстановлением в новую базу (второй аргумент `restore.sh`) и сверкой
+числа строк с рабочей. После восстановления в рабочую базу `restore.sh` возвращает таблицы роли
+`microblog_owner`, если она есть (копия снимается без владельцев).
 
 ## 4. Целостность и контроль
 

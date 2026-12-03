@@ -8,8 +8,8 @@
 -- Run once as a superuser, connected to the application database:
 --   psql -U postgres -d microblog -v owner_password=... -v app_password=... \
 --        -v readonly_password=... -f docs/roles.sql
--- Then run the migrations as microblog_owner and point the application's DATABASE_URL at
--- microblog_app.
+-- Then run the migrations as microblog_owner (MIGRATE_DATABASE_URL, see boot.sh) and point the
+-- application's DATABASE_URL at microblog_app (docker-compose.yml: APP_DB_* and MIGRATE_DB_*).
 
 CREATE ROLE microblog_owner LOGIN PASSWORD :'owner_password'
     NOSUPERUSER NOCREATEDB NOCREATEROLE;
@@ -31,7 +31,17 @@ ALTER DEFAULT PRIVILEGES FOR ROLE microblog_owner IN SCHEMA public
 ALTER DEFAULT PRIVILEGES FOR ROLE microblog_owner IN SCHEMA public
     GRANT USAGE, SELECT ON SEQUENCES TO microblog_app;
 
--- Tables that already exist (if the schema was created before the roles).
+-- Tables that already exist (if the schema was created before the roles, e.g. by the superuser of
+-- the postgres Docker image): hand them to the owner role. Indexes and the sequences of identity
+-- columns follow their table.
+DO $$
+DECLARE t record;
+BEGIN
+    FOR t IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' LOOP
+        EXECUTE format('ALTER TABLE public.%I OWNER TO microblog_owner', t.tablename);
+    END LOOP;
+END $$;
+
 GRANT ALL ON ALL TABLES IN SCHEMA public TO microblog_owner;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO microblog_owner;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO microblog_app;
