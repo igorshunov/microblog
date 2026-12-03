@@ -1,0 +1,57 @@
+# Microblog: web (Flask + gunicorn) and db (PostgreSQL).
+# Usage: cp .env.example .env, fill in SECRET_KEY and POSTGRES_PASSWORD, then
+#        docker compose up -d --build
+services:
+  web:
+    build: .
+    image: microblog:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # Only the local reverse proxy (nginx / Caddy) talks to the app.
+      - "127.0.0.1:8100:8000"
+    environment:
+      APP_ENV: production
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY must be set in .env}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-microblog}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}@db:5432/${POSTGRES_DB:-microblog}
+      PROXY_FIX_HOPS: ${PROXY_FIX_HOPS:-1}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-0}
+      SEED_ON_START: ${SEED_ON_START:-0}
+      DEMO_USER: ${DEMO_USER:-}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      DEFAULT_LOCALE: ${DEFAULT_LOCALE:-ru}
+      TIMEZONE: ${TIMEZONE:-Europe/Moscow}
+      POSTS_PER_PAGE: ${POSTS_PER_PAGE:-10}
+      GUNICORN_WORKERS: ${GUNICORN_WORKERS:-2}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      MAIL_SERVER: ${MAIL_SERVER:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USE_TLS: ${MAIL_USE_TLS:-1}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_DEFAULT_SENDER: ${MAIL_DEFAULT_SENDER:-}
+      ADMINS: ${ADMINS:-}
+    volumes:
+      - applogs:/app/logs
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-microblog}
+      POSTGRES_USER: ${POSTGRES_USER:-microblog}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  pgdata:
+  applogs:

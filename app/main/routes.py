@@ -2,6 +2,7 @@ from flask import current_app, flash, redirect, render_template, request, sessio
 from flask_babel import _
 from flask_login import current_user, login_required
 from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.extensions import db
 from app.main import bp
@@ -113,3 +114,13 @@ def search():
         return redirect(url_for("main.explore"))
     posts = paginate(search_posts_query(form.q.data))
     return render_template("search.html", title=_("Search"), posts=posts, q=form.q.data)
+
+
+@bp.route("/healthz")
+def healthz():
+    """Liveness/readiness probe for Docker and the reverse proxy."""
+    try:
+        db.session.execute(select(1))
+    except SQLAlchemyError:
+        return {"status": "database unavailable"}, 503
+    return {"status": "ok"}

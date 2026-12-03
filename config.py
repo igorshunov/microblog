@@ -11,11 +11,22 @@ load_dotenv(basedir / ".env")
 DEV_SECRET_KEY = "dev-only-insecure-secret-key-do-not-use-in-production"
 
 
+def env_str(name, default=None):
+    """Like os.environ.get, but a blank value counts as unset (docker compose passes '')."""
+    value = os.environ.get(name, "").strip()
+    return value or default
+
+
 def env_bool(name, default=False):
-    value = os.environ.get(name)
+    value = env_str(name)
     if value is None:
         return default
-    return value.strip().lower() in {"1", "true", "yes", "on"}
+    return value.lower() in {"1", "true", "yes", "on"}
+
+
+def env_int(name, default):
+    value = env_str(name)
+    return int(value) if value is not None else default
 
 
 def normalize_database_url(url):
@@ -29,29 +40,29 @@ def normalize_database_url(url):
 
 
 class Config:
-    SECRET_KEY = os.environ.get("SECRET_KEY")
-    SQLALCHEMY_DATABASE_URI = normalize_database_url(os.environ.get("DATABASE_URL")) or (
+    SECRET_KEY = env_str("SECRET_KEY")
+    SQLALCHEMY_DATABASE_URI = normalize_database_url(env_str("DATABASE_URL")) or (
         "sqlite:///" + str(basedir / "app.db")
     )
-    MAIL_SERVER = os.environ.get("MAIL_SERVER")
-    MAIL_PORT = int(os.environ.get("MAIL_PORT") or 25)
+    MAIL_SERVER = env_str("MAIL_SERVER")
+    MAIL_PORT = env_int("MAIL_PORT", 25)
     MAIL_USE_TLS = env_bool("MAIL_USE_TLS")
     MAIL_USE_SSL = env_bool("MAIL_USE_SSL")
-    MAIL_USERNAME = os.environ.get("MAIL_USERNAME")
-    MAIL_PASSWORD = os.environ.get("MAIL_PASSWORD")
-    MAIL_DEFAULT_SENDER = os.environ.get("MAIL_DEFAULT_SENDER") or "Microblog <noreply@localhost>"
+    MAIL_USERNAME = env_str("MAIL_USERNAME")
+    MAIL_PASSWORD = env_str("MAIL_PASSWORD")
+    MAIL_DEFAULT_SENDER = env_str("MAIL_DEFAULT_SENDER", "Microblog <noreply@localhost>")
     MAIL_ASYNC = env_bool("MAIL_ASYNC", True)
     ADMINS = [a.strip() for a in os.environ.get("ADMINS", "").split(",") if a.strip()]
     LANGUAGES = ["ru", "en"]
-    BABEL_DEFAULT_LOCALE = os.environ.get("DEFAULT_LOCALE", "ru")
-    BABEL_DEFAULT_TIMEZONE = os.environ.get("TIMEZONE", "Europe/Moscow")
-    LOG_DIR = os.environ.get("LOG_DIR") or str(basedir / "logs")
-    LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO").upper()
-    LOG_MAX_BYTES = int(os.environ.get("LOG_MAX_BYTES", 1_000_000))
-    LOG_BACKUP_COUNT = int(os.environ.get("LOG_BACKUP_COUNT", 10))
-    PROXY_FIX_HOPS = int(os.environ.get("PROXY_FIX_HOPS", 0))
-    SEARCH_FTS_CONFIG = os.environ.get("SEARCH_FTS_CONFIG", "russian")
-    POSTS_PER_PAGE = int(os.environ.get("POSTS_PER_PAGE", 10))
+    BABEL_DEFAULT_LOCALE = env_str("DEFAULT_LOCALE", "ru")
+    BABEL_DEFAULT_TIMEZONE = env_str("TIMEZONE", "Europe/Moscow")
+    LOG_DIR = env_str("LOG_DIR", str(basedir / "logs"))
+    LOG_LEVEL = env_str("LOG_LEVEL", "INFO").upper()
+    LOG_MAX_BYTES = env_int("LOG_MAX_BYTES", 1_000_000)
+    LOG_BACKUP_COUNT = env_int("LOG_BACKUP_COUNT", 10)
+    PROXY_FIX_HOPS = env_int("PROXY_FIX_HOPS", 0)
+    SEARCH_FTS_CONFIG = env_str("SEARCH_FTS_CONFIG", "russian")
+    POSTS_PER_PAGE = env_int("POSTS_PER_PAGE", 10)
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = env_bool("SESSION_COOKIE_SECURE", False)
 
@@ -89,7 +100,7 @@ CONFIGS = {
 
 
 def config_for_env(name=None):
-    name = name or os.environ.get("APP_ENV", "development")
+    name = name or env_str("APP_ENV", "development")
     try:
         return CONFIGS[name]
     except KeyError:

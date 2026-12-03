@@ -70,3 +70,12 @@ def test_unknown_environment_name_is_rejected():
 )
 def test_database_url_is_normalised_for_psycopg(url, expected):
     assert config.normalize_database_url(url) == expected
+
+
+def test_blank_environment_values_count_as_unset(monkeypatch):
+    monkeypatch.setenv("POSTS_PER_PAGE", "")
+    monkeypatch.setenv("MAIL_SERVER", "  ")
+    assert config.env_int("POSTS_PER_PAGE", 10) == 10
+    assert config.env_str("MAIL_SERVER") is None
+    monkeypatch.setenv("POSTS_PER_PAGE", "25")
+    assert config.env_int("POSTS_PER_PAGE", 10) == 25
