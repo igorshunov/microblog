@@ -1,0 +1,50 @@
+{# Needs: new_token, command, json_config, token_days (see app/main/agent_access.py) #}
+<section id="agent-access" class="mt-5 col-lg-9">
+  <h2 class="h4">{{ _('AI agent access (MCP)') }}</h2>
+  <p>{{ _('An AI agent (Claude Code, Claude Desktop or any MCP client) can read your feed, search posts, publish posts, follow users and send messages on your behalf. It signs in with a personal access token.') }}</p>
+  <div class="alert alert-warning">
+    {{ ngettext('The token gives the agent the same rights as you have and is valid for %(num)d day. A new token replaces your previous API token. Keep it secret.', 'The token gives the agent the same rights as you have and is valid for %(num)d days. A new token replaces your previous API token. Keep it secret.', token_days) }}
+  </div>
+
+  {% if new_token %}
+    <div class="alert alert-success">
+      <strong>{{ _('Your new token. Copy it now: it is shown only once.') }}</strong>
+      <div class="input-group mt-2">
+        <input id="new-token" class="form-control font-monospace" readonly value="{{ new_token }}">
+        <button type="button" class="btn btn-outline-secondary" data-copy-target="new-token">{{ _('Copy') }}</button>
+      </div>
+    </div>
+  {% elif current_user.has_active_token() %}
+    <p class="text-body-secondary">{{ _('An access token is active until %(date)s. It cannot be shown again; create a new one if you lost it.', date=current_user.token_expiration|datetimeformat) }}</p>
+  {% else %}
+    <p class="text-body-secondary">{{ _('You have no active access token.') }}</p>
+  {% endif %}
+
+  <div class="d-flex gap-2 mb-4">
+    <form method="post" action="{{ url_for('main.create_agent_token') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-primary">{{ _('Create a new token') if (new_token or current_user.has_active_token()) else _('Create access token') }}</button>
+    </form>
+    {% if current_user.has_active_token() %}
+      <form method="post" action="{{ url_for('main.revoke_agent_token') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline-danger">{{ _('Revoke token') }}</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <h3 class="h6">{{ _('Command for Claude Code') }}</h3>
+  <div class="input-group mb-3">
+    <pre class="form-control mb-0" style="white-space: pre-wrap; word-break: break-all"><code id="mcp-command">{{ command }}</code></pre>
+    <button type="button" class="btn btn-outline-secondary" data-copy-target="mcp-command">{{ _('Copy') }}</button>
+  </div>
+
+  <h3 class="h6">{{ _('JSON configuration for other MCP clients') }}</h3>
+  <div class="input-group mb-3">
+    <pre class="form-control mb-0"><code id="mcp-json">{{ json_config }}</code></pre>
+    <button type="button" class="btn btn-outline-secondary" data-copy-target="mcp-json">{{ _('Copy') }}</button>
+  </div>
+  {% if not new_token %}
+    <p class="small text-body-secondary">{{ _('Replace <TOKEN> with the token you created.') }}</p>
+  {% endif %}
+</section>

@@ -6,6 +6,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.extensions import db
 from app.main import bp
+from app.main.agent_access import render_edit_profile
 from app.main.forms import EditProfileForm, EmptyForm, PostForm, SearchForm
 from app.models import Post, User
 from app.search import search_posts_query
@@ -64,7 +65,7 @@ def edit_profile():
     if request.method == "GET":
         form.username.data = current_user.username
         form.about_me.data = current_user.about_me
-    return render_template("edit_profile.html", title=_("Edit Profile"), form=form)
+    return render_edit_profile(form)
 
 
 def change_follow(username, action, message):

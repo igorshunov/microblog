@@ -12,7 +12,8 @@
       <p>{{ ngettext('%(num)d follower', '%(num)d followers', user.followers_count()) }},
          {{ ngettext('%(num)d following', '%(num)d following', user.following_count()) }}</p>
       {% if user == current_user %}
-        <p><a href="{{ url_for('main.edit_profile') }}">{{ _('Edit your profile') }}</a></p>
+        <p><a href="{{ url_for('main.edit_profile') }}">{{ _('Edit your profile') }}</a>
+           &middot; <a href="{{ url_for('main.edit_profile', _anchor='agent-access') }}">{{ _('AI agent access (MCP)') }}</a></p>
       {% else %}
         <p><a href="{{ url_for('main.send_message', recipient=user.username) }}">{{ _('Send private message') }}</a></p>
       {% endif %}

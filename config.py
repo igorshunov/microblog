@@ -68,6 +68,10 @@ class Config:
     PROXY_FIX_HOPS = env_int("PROXY_FIX_HOPS", 0)
     SEARCH_FTS_CONFIG = env_str("SEARCH_FTS_CONFIG", "russian")
     POSTS_PER_PAGE = env_int("POSTS_PER_PAGE", 10)
+    # Public address of the MCP server shown in "AI agent access" (empty = <this site>/mcp).
+    MCP_PUBLIC_URL = env_str("MCP_PUBLIC_URL")
+    # Lifetime of API tokens created for AI agents on the profile page.
+    MCP_TOKEN_TTL_DAYS = env_int("MCP_TOKEN_TTL_DAYS", 30)
     # Host names the site answers to (comma-separated); protects reset links from Host spoofing.
     TRUSTED_HOSTS = env_list("TRUSTED_HOSTS") or None
     SESSION_COOKIE_SAMESITE = "Lax"

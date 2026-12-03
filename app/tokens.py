@@ -54,6 +54,9 @@ class ApiTokenMixin:
         self.token_expiration = utcnow() + timedelta(seconds=expires_in)
         return token
 
+    def has_active_token(self):
+        return self.token_hash is not None and as_utc(self.token_expiration) > utcnow()
+
     def revoke_token(self):
         self.token_hash = None
         self.token_expiration = None
