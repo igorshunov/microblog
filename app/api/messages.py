@@ -41,6 +41,8 @@ def get_messages():
 @token_auth.login_required
 def send_message(id):
     recipient = db.get_or_404(User, id)
+    if recipient == token_auth.current_user():
+        return bad_request("you cannot send a message to yourself")
     body = clean_body(request.get_json(silent=True), MAX_MESSAGE_LENGTH)
     if body is None:
         return bad_request(body_error(MAX_MESSAGE_LENGTH))

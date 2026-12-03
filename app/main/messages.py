@@ -17,6 +17,9 @@ from app.utils import paginate
 @login_required
 def send_message(recipient):
     user = db.first_or_404(select(User).where(User.username == recipient))
+    if user == current_user:
+        flash(_("You cannot send a message to yourself."), "warning")
+        return redirect(url_for("main.user", username=recipient))
     form = MessageForm()
     if form.validate_on_submit():
         current_user.send_message(user, form.message.data)

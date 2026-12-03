@@ -8,6 +8,9 @@ from app.api.serializers import collection_to_dict, user_to_dict
 from app.api.validation import apply_user_data, validate_user_data
 from app.extensions import db
 from app.models import User
+from app.utils import is_protected
+
+LOGIN_FIELDS = {"username", "email", "password"}
 
 
 def profile_payload(user):
@@ -84,6 +87,8 @@ def update_user(id):
     if token_auth.current_user() != user:
         return error_response(403, "you can only change your own account")
     data = request.get_json(silent=True)
+    if is_protected(user.username) and isinstance(data, dict) and LOGIN_FIELDS & data.keys():
+        return error_response(403, "the demo account's login details cannot be changed")
     error = validate_user_data(data, user)
     if error:
         return bad_request(error)

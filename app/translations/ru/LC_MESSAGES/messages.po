@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-03 23:35+0300\n"
+"POT-Creation-Date: 2026-12-04 01:41+0300\n"
 "PO-Revision-Date: 2026-12-03 23:04+0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -27,7 +27,7 @@ msgstr "Пожалуйста, войдите, чтобы открыть эту �
 msgid "[Microblog] Reset Your Password"
 msgstr "[Microblog] Сброс пароля"
 
-#: app/auth/forms.py:12 app/auth/forms.py:19 app/main/forms.py:19
+#: app/auth/forms.py:12 app/auth/forms.py:19 app/main/forms.py:20
 msgid "Username"
 msgstr "Имя пользователя"
 
@@ -56,7 +56,7 @@ msgstr "Повторите пароль"
 msgid "Register"
 msgstr "Регистрация"
 
-#: app/auth/forms.py:30 app/main/forms.py:32
+#: app/auth/forms.py:30 app/main/forms.py:35
 msgid "Please use a different username."
 msgstr "Пожалуйста, выберите другое имя пользователя."
 
@@ -101,35 +101,43 @@ msgstr "Редактирование профиля"
 msgid "The access token has been revoked."
 msgstr "Токен доступа отозван."
 
-#: app/main/forms.py:14
+#: app/main/forms.py:15
 msgid "Say something"
 msgstr "Напишите что-нибудь"
 
-#: app/main/forms.py:15 app/main/forms.py:21 app/main/forms.py:43
+#: app/main/forms.py:16 app/main/forms.py:22 app/main/forms.py:46
 msgid "Submit"
 msgstr "Отправить"
 
-#: app/main/forms.py:20
+#: app/main/forms.py:21
 msgid "About me"
 msgstr "О себе"
 
-#: app/main/forms.py:42
+#: app/main/forms.py:32
+msgid "The demo account's username cannot be changed."
+msgstr "Имя демонстрационного аккаунта менять нельзя."
+
+#: app/main/forms.py:45
 msgid "Message"
 msgstr "Сообщение"
 
-#: app/main/forms.py:49 app/main/routes.py:118 app/templates/base.html:17
+#: app/main/forms.py:52 app/main/routes.py:118 app/templates/base.html:17
 msgid "Search"
 msgstr "Поиск"
 
-#: app/main/messages.py:24
+#: app/main/messages.py:21
+msgid "You cannot send a message to yourself."
+msgstr "Нельзя отправить сообщение самому себе."
+
+#: app/main/messages.py:27
 msgid "Your message has been sent."
 msgstr "Сообщение отправлено."
 
-#: app/main/messages.py:27
+#: app/main/messages.py:30
 msgid "Send Message"
 msgstr "Отправить сообщение"
 
-#: app/main/messages.py:38 app/templates/base.html:31
+#: app/main/messages.py:41 app/templates/base.html:31
 #: app/templates/messages.html:5
 msgid "Messages"
 msgstr "Сообщения"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-03 23:35+0300\n"
+"POT-Creation-Date: 2026-12-04 01:41+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -25,7 +25,7 @@ msgstr ""
 msgid "[Microblog] Reset Your Password"
 msgstr ""
 
-#: app/auth/forms.py:12 app/auth/forms.py:19 app/main/forms.py:19
+#: app/auth/forms.py:12 app/auth/forms.py:19 app/main/forms.py:20
 msgid "Username"
 msgstr ""
 
@@ -54,7 +54,7 @@ msgstr ""
 msgid "Register"
 msgstr ""
 
-#: app/auth/forms.py:30 app/main/forms.py:32
+#: app/auth/forms.py:30 app/main/forms.py:35
 msgid "Please use a different username."
 msgstr ""
 
@@ -99,35 +99,43 @@ msgstr ""
 msgid "The access token has been revoked."
 msgstr ""
 
-#: app/main/forms.py:14
+#: app/main/forms.py:15
 msgid "Say something"
 msgstr ""
 
-#: app/main/forms.py:15 app/main/forms.py:21 app/main/forms.py:43
+#: app/main/forms.py:16 app/main/forms.py:22 app/main/forms.py:46
 msgid "Submit"
 msgstr ""
 
-#: app/main/forms.py:20
+#: app/main/forms.py:21
 msgid "About me"
 msgstr ""
 
-#: app/main/forms.py:42
+#: app/main/forms.py:32
+msgid "The demo account's username cannot be changed."
+msgstr ""
+
+#: app/main/forms.py:45
 msgid "Message"
 msgstr ""
 
-#: app/main/forms.py:49 app/main/routes.py:118 app/templates/base.html:17
+#: app/main/forms.py:52 app/main/routes.py:118 app/templates/base.html:17
 msgid "Search"
 msgstr ""
 
-#: app/main/messages.py:24
-msgid "Your message has been sent."
+#: app/main/messages.py:21
+msgid "You cannot send a message to yourself."
 msgstr ""
 
 #: app/main/messages.py:27
+msgid "Your message has been sent."
+msgstr ""
+
+#: app/main/messages.py:30
 msgid "Send Message"
 msgstr ""
 
-#: app/main/messages.py:38 app/templates/base.html:31
+#: app/main/messages.py:41 app/templates/base.html:31
 #: app/templates/messages.html:5
 msgid "Messages"
 msgstr ""

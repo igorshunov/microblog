@@ -75,6 +75,11 @@ class Config:
     # Host names the site answers to (comma-separated); protects reset links from Host spoofing.
     TRUSTED_HOSTS = env_list("TRUSTED_HOSTS") or None
     SESSION_COOKIE_SAMESITE = "Lax"
+    # The CSRF token and SameSite cookies protect the forms; the extra Referer check of strict
+    # mode would reject browsers and proxies that strip the Referer header.
+    WTF_CSRF_SSL_STRICT = False
+    # Accounts whose username, e-mail and password cannot be changed (the shared demo login).
+    PROTECTED_USERS = env_list("PROTECTED_USERS")
     SESSION_COOKIE_SECURE = env_bool("SESSION_COOKIE_SECURE", False)
 
     @classmethod

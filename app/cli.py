@@ -122,9 +122,16 @@ def create_users(demo_name, demo_password):
     return users, created
 
 
+def restore_demo_password(user, password):
+    """Put back the published demo password if someone managed to change it."""
+    if not user.check_password(password):
+        user.set_password(password)
+        click.echo(f"Demo user {user.username!r}: password restored from DEMO_PASSWORD.")
+
+
 def report(demo_name, demo_password, generated, created):
     if "demo" not in created:
-        click.echo(f"Demo user {demo_name!r} already exists, left unchanged.")
+        click.echo(f"Demo user {demo_name!r} already exists.")
     elif generated:
         click.echo(f"Demo user created: {demo_name} / {demo_password}")
     else:
@@ -137,6 +144,8 @@ def seed_command():
     """Create a demo user and sample users, posts, follows and messages (idempotent)."""
     demo_name, demo_password, generated = demo_credentials()
     users, created = create_users(demo_name, demo_password)
+    if "demo" not in created and not generated:
+        restore_demo_password(users["demo"], demo_password)
     add_sample_posts(users, created)
     for follower, followed in SAMPLE_FOLLOWS:
         users[follower].follow(users[followed])

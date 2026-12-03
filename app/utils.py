@@ -2,7 +2,7 @@
 
 from urllib.parse import urlsplit
 
-from flask import current_app, request
+from flask import abort, current_app, request
 
 from app.extensions import db
 
@@ -19,4 +19,12 @@ def paginate(query):
     """Paginate a select() using ?page= and the POSTS_PER_PAGE setting."""
     page = request.args.get("page", 1, type=int)
     per_page = current_app.config["POSTS_PER_PAGE"]
-    return db.paginate(query, page=page, per_page=per_page, error_out=False)
+    pagination = db.paginate(query, page=page, per_page=per_page, error_out=False)
+    if page < 1 or (page > 1 and page > pagination.pages):
+        abort(404)
+    return pagination
+
+
+def is_protected(username):
+    """True for shared accounts (PROTECTED_USERS) whose login details must stay as published."""
+    return username in current_app.config.get("PROTECTED_USERS", [])

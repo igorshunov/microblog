@@ -117,7 +117,8 @@ def test_pagination(logged_in, alice, make_post):
     assert "page=2" in first and "1 / 3" in first
     last = page(logged_in, "/explore?page=3")
     assert "numbered post 1" in last and "3 / 3" in last
-    assert page(logged_in, "/explore?page=99") and page(logged_in, "/explore?page=abc")
+    assert logged_in.get("/explore?page=99").status_code == 404
+    assert page(logged_in, "/explore?page=abc")
 
 
 def test_search_finds_posts_case_insensitively(logged_in, bob, make_post):

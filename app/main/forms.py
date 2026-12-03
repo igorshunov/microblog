@@ -8,6 +8,7 @@ from wtforms.validators import DataRequired, Length, ValidationError
 
 from app.extensions import db
 from app.models import User
+from app.utils import is_protected
 
 
 class PostForm(FlaskForm):
@@ -27,6 +28,8 @@ class EditProfileForm(FlaskForm):
     def validate_username(self, username):
         if username.data == self.original_username:
             return
+        if is_protected(self.original_username):
+            raise ValidationError(_("The demo account's username cannot be changed."))
         query = select(User).where(User.username == username.data)
         if db.session.scalar(query) is not None:
             raise ValidationError(_("Please use a different username."))
