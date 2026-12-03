@@ -1,3 +1,4 @@
+from flask import request
 from flask_babel import _
 from flask_babel import lazy_gettext as _l
 from flask_wtf import FlaskForm
@@ -40,3 +41,14 @@ class EmptyForm(FlaskForm):
 class MessageForm(FlaskForm):
     message = TextAreaField(_l("Message"), validators=[DataRequired(), Length(min=1, max=280)])
     submit = SubmitField(_l("Submit"))
+
+
+class SearchForm(FlaskForm):
+    """GET form: reads ?q= from the query string, no CSRF token."""
+
+    q = StringField(_l("Search"), validators=[DataRequired(), Length(max=100)])
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("formdata", request.args)
+        kwargs.setdefault("meta", {"csrf": False})
+        super().__init__(*args, **kwargs)

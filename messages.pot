@@ -25,7 +25,7 @@ msgstr ""
 msgid "[Microblog] Reset Your Password"
 msgstr ""
 
-#: app/auth/forms.py:12 app/auth/forms.py:19 app/main/forms.py:18
+#: app/auth/forms.py:12 app/auth/forms.py:19 app/main/forms.py:19
 msgid "Username"
 msgstr ""
 
@@ -50,11 +50,11 @@ msgid "Repeat Password"
 msgstr ""
 
 #: app/auth/forms.py:25 app/auth/routes.py:58
-#: app/templates/auth/register.html:5 app/templates/base.html:20
+#: app/templates/auth/register.html:5 app/templates/base.html:27
 msgid "Register"
 msgstr ""
 
-#: app/auth/forms.py:30 app/main/forms.py:31
+#: app/auth/forms.py:30 app/main/forms.py:32
 msgid "Please use a different username."
 msgstr ""
 
@@ -91,20 +91,24 @@ msgstr ""
 msgid "Your password has been reset."
 msgstr ""
 
-#: app/main/forms.py:13
+#: app/main/forms.py:14
 msgid "Say something"
 msgstr ""
 
-#: app/main/forms.py:14 app/main/forms.py:20 app/main/forms.py:42
+#: app/main/forms.py:15 app/main/forms.py:21 app/main/forms.py:43
 msgid "Submit"
 msgstr ""
 
-#: app/main/forms.py:19
+#: app/main/forms.py:20
 msgid "About me"
 msgstr ""
 
-#: app/main/forms.py:41
+#: app/main/forms.py:42
 msgid "Message"
+msgstr ""
+
+#: app/main/forms.py:49 app/main/routes.py:115 app/templates/base.html:17
+msgid "Search"
 msgstr ""
 
 #: app/main/messages.py:23
@@ -115,47 +119,47 @@ msgstr ""
 msgid "Send Message"
 msgstr ""
 
-#: app/main/messages.py:37 app/templates/base.html:24
+#: app/main/messages.py:37 app/templates/base.html:31
 #: app/templates/messages.html:5
 msgid "Messages"
 msgstr ""
 
-#: app/main/routes.py:28
+#: app/main/routes.py:29
 msgid "Your post is now live!"
 msgstr ""
 
-#: app/main/routes.py:31 app/templates/base.html:14
+#: app/main/routes.py:32 app/templates/base.html:21
 msgid "Home"
 msgstr ""
 
-#: app/main/routes.py:39 app/templates/base.html:16
+#: app/main/routes.py:40 app/templates/base.html:23
 #: app/templates/explore.html:4
 msgid "Explore"
 msgstr ""
 
-#: app/main/routes.py:59
+#: app/main/routes.py:60
 msgid "Your changes have been saved."
 msgstr ""
 
-#: app/main/routes.py:64 app/templates/edit_profile.html:5
+#: app/main/routes.py:65 app/templates/edit_profile.html:5
 msgid "Edit Profile"
 msgstr ""
 
-#: app/main/routes.py:73
+#: app/main/routes.py:74
 #, python-format
 msgid "User %(username)s not found."
 msgstr ""
 
-#: app/main/routes.py:76
+#: app/main/routes.py:77
 msgid "You cannot follow or unfollow yourself!"
 msgstr ""
 
-#: app/main/routes.py:87
+#: app/main/routes.py:88
 #, python-format
 msgid "You are following %(username)s!"
 msgstr ""
 
-#: app/main/routes.py:94
+#: app/main/routes.py:95
 #, python-format
 msgid "You are not following %(username)s."
 msgstr ""
@@ -176,15 +180,15 @@ msgstr ""
 msgid "No posts yet."
 msgstr ""
 
-#: app/templates/base.html:19
+#: app/templates/base.html:26
 msgid "Login"
 msgstr ""
 
-#: app/templates/base.html:29
+#: app/templates/base.html:36
 msgid "Profile"
 msgstr ""
 
-#: app/templates/base.html:33
+#: app/templates/base.html:40
 msgid "Logout"
 msgstr ""
 
@@ -199,6 +203,10 @@ msgstr ""
 
 #: app/templates/messages.html:21
 msgid "No messages yet."
+msgstr ""
+
+#: app/templates/search.html:4
+msgid "Search results for"
 msgstr ""
 
 #: app/templates/send_message.html:5

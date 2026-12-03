@@ -8,6 +8,7 @@ import jwt
 from flask import current_app
 from flask_login import UserMixin
 from sqlalchemy import (
+    DDL,
     JSON,
     CheckConstraint,
     Column,
@@ -18,6 +19,7 @@ from sqlalchemy import (
     String,
     Table,
     delete,
+    event,
     func,
     or_,
     select,
@@ -186,6 +188,13 @@ class Post(db.Model):
 
     def __repr__(self):
         return f"<Post {self.body}>"
+
+
+# Full-text index used by app.search on PostgreSQL (SQLite has no to_tsvector).
+FTS_INDEX_SQL = (
+    "CREATE INDEX IF NOT EXISTS ix_posts_body_fts ON posts USING gin (to_tsvector('russian', body))"
+)
+event.listen(Post.__table__, "after_create", DDL(FTS_INDEX_SQL).execute_if(dialect="postgresql"))
 
 
 class Message(db.Model):

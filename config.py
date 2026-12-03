@@ -45,6 +45,7 @@ class Config:
     LANGUAGES = ["ru", "en"]
     BABEL_DEFAULT_LOCALE = os.environ.get("DEFAULT_LOCALE", "ru")
     BABEL_DEFAULT_TIMEZONE = os.environ.get("TIMEZONE", "Europe/Moscow")
+    SEARCH_FTS_CONFIG = os.environ.get("SEARCH_FTS_CONFIG", "russian")
     POSTS_PER_PAGE = int(os.environ.get("POSTS_PER_PAGE", 10))
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = env_bool("SESSION_COOKIE_SECURE", False)

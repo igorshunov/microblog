@@ -5,8 +5,9 @@ from sqlalchemy import select
 
 from app.extensions import db
 from app.main import bp
-from app.main.forms import EditProfileForm, EmptyForm, PostForm
+from app.main.forms import EditProfileForm, EmptyForm, PostForm, SearchForm
 from app.models import Post, User, utcnow
+from app.search import search_posts_query
 from app.utils import is_safe_redirect_target, paginate
 
 
@@ -102,3 +103,13 @@ def set_language(lang):
         session["lang"] = lang
     target = request.args.get("next")
     return redirect(target if is_safe_redirect_target(target) else url_for("main.index"))
+
+
+@bp.route("/search")
+@login_required
+def search():
+    form = SearchForm()
+    if not form.validate():
+        return redirect(url_for("main.explore"))
+    posts = paginate(search_posts_query(form.q.data))
+    return render_template("search.html", title=_("Search"), posts=posts, q=form.q.data)
