@@ -8,7 +8,8 @@ from sqlalchemy import select
 from app.extensions import db
 from app.main import bp
 from app.main.forms import MessageForm
-from app.models import Message, Notification, User, utcnow
+from app.models import Message, Notification, User
+from app.timeutil import utcnow
 from app.utils import paginate
 
 

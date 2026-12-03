@@ -4,7 +4,8 @@ from flask import request, url_for
 from sqlalchemy import func, select
 
 from app.extensions import db
-from app.models import Post, to_utc_iso
+from app.models import Post
+from app.timeutil import to_utc_iso
 
 MAX_PER_PAGE = 100
 

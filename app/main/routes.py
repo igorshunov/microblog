@@ -7,8 +7,9 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.extensions import db
 from app.main import bp
 from app.main.forms import EditProfileForm, EmptyForm, PostForm, SearchForm
-from app.models import Post, User, utcnow
+from app.models import Post, User
 from app.search import search_posts_query
+from app.timeutil import utcnow
 from app.utils import is_safe_redirect_target, paginate
 
 

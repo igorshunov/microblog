@@ -8,7 +8,8 @@ import click
 from sqlalchemy import select
 
 from app.extensions import db
-from app.models import Message, Post, User, utcnow
+from app.models import Message, Post, User
+from app.timeutil import utcnow
 
 DEMO_ABOUT = "Демонстрационный аккаунт для проверки Microblog."
 

@@ -1,7 +1,7 @@
 from app.api import bp
 from app.api.auth import basic_auth, token_auth
 from app.extensions import db
-from app.models import to_utc_iso
+from app.timeutil import to_utc_iso
 
 
 @bp.route("/tokens", methods=["POST"])
