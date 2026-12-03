@@ -1,0 +1,46 @@
+version: "2"
+
+checks:
+  argument-count:
+    config:
+      threshold: 4
+  file-lines:
+    config:
+      threshold: 250
+  method-complexity:
+    config:
+      threshold: 8
+  method-lines:
+    config:
+      threshold: 25
+  return-statements:
+    config:
+      threshold: 4
+
+plugins:
+  sonar-python:
+    enabled: true
+  radon:
+    enabled: true
+    config:
+      python_version: 3
+      threshold: "C"
+  pep8:
+    enabled: true
+  duplication:
+    enabled: true
+    config:
+      languages:
+        python:
+          python_version: 3
+    exclude_patterns:
+      - "tests/"
+      - "migrations/"
+
+exclude_patterns:
+  - "migrations/"
+  - "docs/"
+  - "app/translations/"
+  - "app/static/"
+  - "**/__pycache__/"
+  - ".venv/"
