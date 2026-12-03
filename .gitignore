@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local configuration and data (never commit secrets)
+.env
+*.db
+*.sqlite3
+logs/
+backups/
+instance/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
