@@ -2,7 +2,8 @@
 
 from flask import Flask
 
-from app.extensions import babel, csrf, db, login, mail, migrate
+from app.extensions import csrf, db, login, mail, migrate
+from app.i18n import init_i18n
 from app.log import configure_logging
 from config import config_for_env
 
@@ -18,7 +19,7 @@ def create_app(config_class=None):
     db.init_app(app)
     migrate.init_app(app, db)
     login.init_app(app)
-    babel.init_app(app)
+    init_i18n(app)
     csrf.init_app(app)
     mail.init_app(app)
     configure_logging(app)

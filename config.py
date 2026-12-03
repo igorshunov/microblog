@@ -42,6 +42,9 @@ class Config:
     MAIL_DEFAULT_SENDER = os.environ.get("MAIL_DEFAULT_SENDER") or "Microblog <noreply@localhost>"
     MAIL_ASYNC = env_bool("MAIL_ASYNC", True)
     ADMINS = [a.strip() for a in os.environ.get("ADMINS", "").split(",") if a.strip()]
+    LANGUAGES = ["ru", "en"]
+    BABEL_DEFAULT_LOCALE = os.environ.get("DEFAULT_LOCALE", "ru")
+    BABEL_DEFAULT_TIMEZONE = os.environ.get("TIMEZONE", "Europe/Moscow")
     POSTS_PER_PAGE = int(os.environ.get("POSTS_PER_PAGE", 10))
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = env_bool("SESSION_COOKIE_SECURE", False)

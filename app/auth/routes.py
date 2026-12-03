@@ -1,5 +1,3 @@
-from urllib.parse import urlsplit
-
 from flask import current_app, flash, redirect, render_template, request, url_for
 from flask_babel import _
 from flask_login import current_user, login_user, logout_user
@@ -15,14 +13,7 @@ from app.auth.forms import (
 )
 from app.extensions import db
 from app.models import User
-
-
-def is_safe_redirect_target(target):
-    """Allow only local absolute paths, never other hosts (open redirect)."""
-    if not target or not target.startswith("/") or target.startswith(("//", "/\\")):
-        return False
-    parts = urlsplit(target)
-    return not parts.scheme and not parts.netloc
+from app.utils import is_safe_redirect_target
 
 
 def next_page_or_index():

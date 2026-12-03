@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ get_locale() }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -27,6 +27,12 @@
             </form>
           </li>
         {% endif %}
+        <li class="nav-item small">
+          {% for code in config['LANGUAGES'] %}
+            <a class="nav-link d-inline px-1{{ ' fw-bold' if code == get_locale()|string else '' }}"
+               href="{{ url_for('main.set_language', lang=code, next=request.full_path.rstrip('?')) }}">{{ code|upper }}</a>
+          {% endfor %}
+        </li>
       </ul>
     </div>
   </nav>

@@ -1,4 +1,4 @@
-from flask import current_app, flash, redirect, render_template, request, url_for
+from flask import current_app, flash, redirect, render_template, request, session, url_for
 from flask_babel import _
 from flask_login import current_user, login_required
 from sqlalchemy import select
@@ -7,6 +7,7 @@ from app.extensions import db
 from app.main import bp
 from app.main.forms import EditProfileForm, EmptyForm, PostForm
 from app.models import Post, User, utcnow
+from app.utils import is_safe_redirect_target
 
 
 def paginate(query):
@@ -98,3 +99,12 @@ def follow(username):
 def unfollow(username):
     message = _("You are not following %(username)s.", username=username)
     return change_follow(username, "unfollow", message)
+
+
+@bp.route("/language/<lang>")
+def set_language(lang):
+    """Remember the interface language in the session and go back."""
+    if lang in current_app.config["LANGUAGES"]:
+        session["lang"] = lang
+    target = request.args.get("next")
+    return redirect(target if is_safe_redirect_target(target) else url_for("main.index"))
