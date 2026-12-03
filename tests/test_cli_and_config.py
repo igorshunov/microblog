@@ -86,3 +86,21 @@ def test_comma_separated_lists(monkeypatch):
     monkeypatch.setenv("TRUSTED_HOSTS", "")
     assert config.env_list("ADMINS") == ["a@example.com", "b@example.com"]
     assert config.env_list("TRUSTED_HOSTS") == []
+
+
+def test_internal_service_name_passes_trusted_hosts_check():
+    """Regression found on the live server 2026-12-03.
+
+    With TRUSTED_HOSTS set to the public name only, the mcp container calling
+    http://web:8000/api got 400. Compose now adds `web`; the check ignores the port.
+    """
+    from tests.conftest import EnglishTestConfig
+
+    class HostsConfig(EnglishTestConfig):
+        TRUSTED_HOSTS = ["igorcollege1.vps.webdock.cloud", "web"]
+
+    client = create_app(HostsConfig).test_client()
+    assert client.get("/api/me", headers={"Host": "web:8000"}).status_code == 401
+    public = {"Host": "igorcollege1.vps.webdock.cloud"}
+    assert client.get("/api/me", headers=public).status_code == 401
+    assert client.get("/api/me", headers={"Host": "evil.example"}).status_code == 400
