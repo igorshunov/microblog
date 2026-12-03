@@ -10,12 +10,32 @@ from app.extensions import db
 from app.models import User
 
 
+def profile_payload(user):
+    """A user as seen by the token owner: own e-mail, or whether the owner follows them."""
+    viewer = token_auth.current_user()
+    data = user_to_dict(user, include_email=viewer == user)
+    if viewer != user:
+        data["is_following"] = viewer.is_following(user)
+    return data
+
+
+@bp.route("/me", methods=["GET"])
+@token_auth.login_required
+def get_me():
+    return user_to_dict(token_auth.current_user(), include_email=True)
+
+
 @bp.route("/users/<int:id>", methods=["GET"])
 @token_auth.login_required
 def get_user(id):
-    user = db.get_or_404(User, id)
-    own = token_auth.current_user() == user
-    return user_to_dict(user, include_email=own)
+    return profile_payload(db.get_or_404(User, id))
+
+
+@bp.route("/users/by-username/<path:username>", methods=["GET"])
+@token_auth.login_required
+def get_user_by_username(username):
+    user = db.first_or_404(select(User).where(User.username == username))
+    return profile_payload(user)
 
 
 @bp.route("/users", methods=["GET"])
@@ -70,3 +90,26 @@ def update_user(id):
     apply_user_data(user, data)
     db.session.commit()
     return user_to_dict(user, include_email=True)
+
+
+def change_follow(id, action):
+    """Shared body of follow/unfollow: `action` is a User method name. Both are idempotent."""
+    target = db.get_or_404(User, id)
+    me = token_auth.current_user()
+    if target == me:
+        return bad_request("you cannot follow or unfollow yourself")
+    getattr(me, action)(target)
+    db.session.commit()
+    return profile_payload(target)
+
+
+@bp.route("/users/<int:id>/follow", methods=["POST"])
+@token_auth.login_required
+def follow_user(id):
+    return change_follow(id, "follow")
+
+
+@bp.route("/users/<int:id>/follow", methods=["DELETE"])
+@token_auth.login_required
+def unfollow_user(id):
+    return change_follow(id, "unfollow")

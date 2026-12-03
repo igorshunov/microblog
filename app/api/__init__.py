@@ -4,4 +4,4 @@ from flask import Blueprint
 
 bp = Blueprint("api", __name__)
 
-from app.api import errors, posts, tokens, users  # noqa: E402, F401
+from app.api import errors, messages, posts, search, tokens, users  # noqa: E402, F401

@@ -109,3 +109,15 @@ def login(client):
         )
 
     return do_login
+
+
+@pytest.fixture
+def bearer(app):
+    """Return `Authorization: Bearer` headers for a user (issues a fresh API token)."""
+
+    def headers_for(user):
+        token = user.get_token()
+        db.session.commit()
+        return {"Authorization": f"Bearer {token}"}
+
+    return headers_for

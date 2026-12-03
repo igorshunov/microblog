@@ -5,6 +5,7 @@ from app.api import bp
 from app.api.auth import token_auth
 from app.api.errors import bad_request, error_response
 from app.api.serializers import collection_to_dict, post_to_dict
+from app.api.validation import body_error, clean_body
 from app.extensions import db
 from app.models import Post, User
 
@@ -42,11 +43,10 @@ def get_feed():
 @bp.route("/posts", methods=["POST"])
 @token_auth.login_required
 def create_post():
-    data = request.get_json(silent=True)
-    body = data.get("body") if isinstance(data, dict) else None
-    if not isinstance(body, str) or not 0 < len(body.strip()) <= MAX_BODY_LENGTH:
-        return bad_request(f"body must be a string of 1 to {MAX_BODY_LENGTH} characters")
-    post = Post(body=body.strip(), author=token_auth.current_user())
+    body = clean_body(request.get_json(silent=True), MAX_BODY_LENGTH)
+    if body is None:
+        return bad_request(body_error(MAX_BODY_LENGTH))
+    post = Post(body=body, author=token_auth.current_user())
     db.session.add(post)
     db.session.commit()
     return post_to_dict(post), 201, {"Location": url_for("api.get_post", id=post.id)}

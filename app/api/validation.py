@@ -9,6 +9,18 @@ from app.models import User
 REQUIRED_FOR_NEW_USER = ("username", "email", "password")
 
 
+def clean_body(data, limit):
+    """Return the stripped `body` of a JSON object if it is 1..limit characters long, else None."""
+    body = data.get("body") if isinstance(data, dict) else None
+    if isinstance(body, str) and 0 < len(body.strip()) <= limit:
+        return body.strip()
+    return None
+
+
+def body_error(limit):
+    return f"body must be a string of 1 to {limit} characters"
+
+
 def is_taken(column, value, user):
     existing = db.session.scalar(select(User).where(column == value))
     return existing is not None and existing != user
