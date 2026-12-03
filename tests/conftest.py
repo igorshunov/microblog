@@ -121,3 +121,9 @@ def bearer(app):
         return {"Authorization": f"Bearer {token}"}
 
     return headers_for
+
+
+@pytest.fixture
+def anyio_backend():
+    """Async tests (MCP layer) run on asyncio only; trio is not installed."""
+    return "asyncio"
