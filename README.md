@@ -1,5 +1,7 @@
 # Microblog
 
+[![Maintainability](https://qlty.sh/gh/igorshunov/projects/microblog/maintainability.svg)](https://qlty.sh/gh/igorshunov/projects/microblog)
+
 Веб-приложение «Микроблог» на Flask: пользователи пишут короткие записи, подписываются друг на друга,
 переписываются в личных сообщениях, ищут по записям и работают с сайтом через REST API; AI-агенты
 (Claude Code, Claude Desktop и другие MCP-клиенты) пользуются сервисом через собственный MCP-сервер.
@@ -13,8 +15,8 @@
 * **Развёрнутый сайт:** <https://igorcollege1.vps.webdock.cloud>
 * **Репозиторий:** <https://github.com/igorshunov/microblog>
 * **MCP-сервер для AI-агентов:** `https://igorcollege1.vps.webdock.cloud/mcp` (см. «Как подключить AI-агента»)
-* **Качество кода:** Code Climate Quality заменён сервисом [Qlty](https://qlty.sh) (его преемник); локальный анализ
-  `qlty smells --all` (конфигурация `.qlty/qlty.toml`) — 0 замечаний, `ruff check` — без ошибок. Бейдж Qlty появится после подключения репозитория на qlty.sh.
+* **Качество кода:** оценка сопровождаемости [Qlty](https://qlty.sh) (преемник Code Climate Quality) — **A** (бейдж вверху);
+  локальный анализ `qlty smells --all` (конфигурация `.qlty/qlty.toml`) — 0 замечаний, `ruff check` — без ошибок.
 
 ### Тестовый аккаунт
 
