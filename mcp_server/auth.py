@@ -2,7 +2,7 @@
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-NO_TOKEN = (
+NO_TOKEN = (  # nosec B105 - an error message, not a credential
     "No API token. Configure your MCP client to send the header "
     "'Authorization: Bearer <token>' with a token created in Microblog "
     "(Profile -> Edit profile -> AI agent access (MCP)). "

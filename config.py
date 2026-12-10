@@ -8,7 +8,9 @@ from dotenv import load_dotenv
 basedir = Path(__file__).resolve().parent
 load_dotenv(basedir / ".env")
 
-DEV_SECRET_KEY = "dev-only-insecure-secret-key-do-not-use-in-production"
+# Development fallback only: ProductionConfig refuses to start without SECRET_KEY
+# from the environment.
+DEV_SECRET_KEY = "dev-only-insecure-secret-key-do-not-use-in-production"  # nosec B105
 
 
 def env_str(name, default=None):
@@ -100,7 +102,7 @@ class ProductionConfig(Config):
 
 class TestingConfig(Config):
     TESTING = True
-    SECRET_KEY = "testing-secret-key-not-for-production-0123456789"
+    SECRET_KEY = "testing-secret-key-not-for-production-0123456789"  # nosec B105 - test config
     SQLALCHEMY_DATABASE_URI = "sqlite://"
     WTF_CSRF_ENABLED = False
     MAIL_SERVER = "localhost"

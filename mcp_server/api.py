@@ -5,7 +5,7 @@ from urllib.parse import quote
 import httpx
 from mcp.server.mcpserver.exceptions import ToolError
 
-TOKEN_HELP = (
+TOKEN_HELP = (  # nosec B105 - a help message, not a credential
     "Create a new token in Microblog: Profile -> Edit profile -> AI agent access (MCP) "
     "(создайте новый токен: Профиль -> Редактирование профиля -> Доступ для AI-агентов)."
 )

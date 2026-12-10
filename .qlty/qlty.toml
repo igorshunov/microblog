@@ -93,3 +93,9 @@ name = "shellcheck"
 
 [[plugin]]
 name = "trufflehog"
+
+# pytest tests use assert, fixed test passwords and a wildcard bind address by design.
+# These bandit rules stay switched on for the application code.
+[[ignore]]
+rules = ["bandit:B101", "bandit:B104", "bandit:B105", "bandit:B106"]
+file_patterns = ["tests/**"]

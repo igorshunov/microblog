@@ -14,7 +14,7 @@ from app.extensions import db
 from app.main import bp
 from app.main.forms import EditProfileForm
 
-TOKEN_PLACEHOLDER = "<TOKEN>"
+TOKEN_PLACEHOLDER = "<TOKEN>"  # nosec B105 - a placeholder shown in the help text
 SECONDS_PER_DAY = 86400
 
 
