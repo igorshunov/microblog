@@ -58,6 +58,7 @@
     {% endwith %}
     {% block content %}{% endblock %}
   </main>
+  {% include "_feedback.html" %}
   <script src="{{ url_for('static', filename='notifications.js') }}" defer></script>
   <script src="{{ url_for('static', filename='copy.js') }}" defer></script>
 </body>

@@ -10,8 +10,9 @@
   {# Standalone on purpose: it must render even if the database is unavailable. #}
   <main class="container mt-5">
     <h1>{{ _('An unexpected error has occurred') }}</h1>
-    <p>{{ _('The administrator has been notified. Sorry for the inconvenience!') }}</p>
+    <p>{{ 'Номер ошибки' if get_locale()|string == 'ru' else 'Error reference' }}: {{ g.error_ref }}</p>
     <p><a href="{{ url_for('main.index') }}">{{ _('Back') }}</a></p>
   </main>
+  {% include "_feedback.html" %}
 </body>
 </html>

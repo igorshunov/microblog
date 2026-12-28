@@ -74,6 +74,8 @@ async def test_server_lists_all_tools_with_schemas(agent):
 async def test_initialize_and_listing_work_without_a_token(app):
     async with mcp_client(app) as client:
         assert len((await client.list_tools()).tools) == len(ALL_TOOLS)
+        assert "https://github.com/igorshunov/microblog/issues" in client.instructions
+        assert "Skip harmless refusals" in client.instructions
 
 
 async def test_whoami(agent, alice):

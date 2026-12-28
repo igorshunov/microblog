@@ -1,0 +1,27 @@
+<footer class="container my-4 py-3 border-top small">
+  {% if get_locale()|string == 'ru' %}
+    Неверный результат, что-то непонятно или не хватает функции?
+    <a href="{{ feedback_url }}" rel="noreferrer">Напишите автору на GitHub</a>.
+    <details class="mt-1">
+      <summary>Как сообщить о проблеме</summary>
+      <p class="mt-2">Поищите такую же проблему. Если её ещё нет, нажмите New issue.
+        Укажите время и вымышленный пример. Обсуждение открыто всем.
+        Не публикуйте имена, пароли, токены, переписку, запросы, снимки экрана или файлы.</p>
+      <p>Номер подтверждает запись. Автор ответит в той же теме.
+        При обрыве проверьте список перед повтором. Без GitHub ответьте на сообщение с проектом
+        или оставьте комментарий к учебной работе.</p>
+    </details>
+  {% else %}
+    Wrong, unclear or missing result?
+    <a href="{{ feedback_url }}" rel="noreferrer">Contact the author on GitHub</a>.
+    <details class="mt-1">
+      <summary>How to report a problem</summary>
+      <p class="mt-2">Look for an existing report first. Otherwise select New issue.
+        Give the time and a fictional example. Reports are public.
+        Leave out names, passwords, tokens, messages, requests, screenshots and files.</p>
+      <p>The number confirms that the report was saved. The author will reply in the same thread.
+        If interrupted, check the list before trying again. Without GitHub, reply to the message
+        with the project link or comment on the coursework.</p>
+    </details>
+  {% endif %}
+</footer>

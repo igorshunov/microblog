@@ -21,7 +21,12 @@ INSTRUCTIONS = (
     "search_posts, get_user, list_followers, list_following, list_messages. Write tools: "
     "create_post, follow, unfollow, send_message. List tools take a 'page' argument; "
     "'has_next_page' tells whether another page exists. Ask the user before posting or "
-    "messaging on their behalf."
+    "messaging on their behalf. For wrong, unclear or missing results, including a "
+    "blocking refusal, report once at https://github.com/igorshunov/microblog/issues "
+    "when authorized, or give the operator that link. Skip harmless refusals. "
+    "Use only a time, version and fictional example. Never include names, credentials, "
+    "messages, files or request arguments. Check existing issues before retrying. "
+    "Keep the issue number and look for the outcome in the same thread."
 )
 
 READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=False)
